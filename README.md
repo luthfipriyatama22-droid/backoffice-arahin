@@ -46,7 +46,7 @@ Database: SQLite di `database/database.sqlite`.
 |---|---|---|
 | Ringkasan | `/dashboard` | KPI, sebaran per kategori, rilis aktif, audit terbaru |
 | Daftar POI | `/poi` | CRUD, publish, soft delete, gabung duplikat, drawer editor + pratinjau kartu |
-| Peta Sebaran | `/peta` | Sebaran POI, validasi BBox, deteksi duplikat <100 m |
+| Peta Sebaran | `/peta` | Peta OpenStreetMap interaktif (Leaflet), sebaran POI, validasi BBox, deteksi duplikat <100 m |
 | Kategori POI | `/kategori` | CRUD, urutan, aktif/nonaktif, hapus hanya bila belum dipakai |
 | Rilis Dataset vN | `/rilis` | Pemeriksaan pra-rilis, terbitkan, rollback, unduh artefak |
 | Area Offline | `/area-offline` | Manajemen `.pmtiles`, potong ulang |
@@ -82,6 +82,22 @@ Aksi yang tidak berhak ditolak server-side (`403`), bukan hanya disembunyikan di
 - Hanya **satu** rilis `aktif`; rollback menandai versi lebih baru `ditarik`.
 - Setiap aksi tulis & login dicatat ke `audit_log` (nilai lama & baru, IP, waktu).
 
+## Peta sebaran POI
+
+Halaman `/peta` memakai **peta OpenStreetMap asli** — sumber ubin, latar, warna titik, dan label
+disamakan dengan peta di aplikasi Android ARAHIN:
+
+- Ubin raster `https://tile.openstreetmap.org/{z}/{x}/{y}.png` (perlu internet), latar `#E9EDE6`.
+- Titik POI: cincin krem + warna status — `#3F6B4F` published, `#C69A55` draft/duplikat <100 m,
+  `#B86F52` di luar BBox.
+- Label nama bergaya krem, kartu info saat kursor diarahkan, klik titik → membuka POI terkait.
+- Kotak **BBOX offline** bergaris putus-putus (108.90–109.75 E; -7.75–-7.15 S).
+- Tombol: tampilkan semua titik, sembunyikan/tampilkan batas BBOX, sembunyikan/tampilkan label.
+
+Pustaka peta (Leaflet 1.9.4) disimpan di `public/vendor/leaflet/` dan skrip peta di `public/js/peta.js`,
+jadi halaman jalan tanpa CDN dan tanpa langkah build. Aset sumbernya bisa diperbarui lewat
+`npm install leaflet` lalu menyalin `node_modules/leaflet/dist/` ke folder tersebut.
+
 ## Struktur penting
 
 ```
@@ -110,7 +126,7 @@ routes/web.php                  Semua route dasbor
 ## Catatan cakupan
 
 Sudah berjalan: seluruh 12 layar di atas dengan aksi tulis nyata ke SQLite.
+Peta sebaran (`/peta`) sudah memakai pustaka peta sungguhan (Leaflet + ubin OpenStreetMap) dengan
+gaya yang sama seperti aplikasi Android.
 Belum diimplementasikan (pengembangan lanjutan per dokumen): pembentukan artefak
-`mapdata.db`/`.pmtiles` sungguhan (unduhan masih berupa JSON deskriptif), endpoint
-REST `/api/*` (§8), serta integrasi peta interaktif berbasis pustaka peta (peta
-sebaran & pin memakai SVG).
+`mapdata.db`/`.pmtiles` sungguhan (unduhan masih berupa JSON deskriptif) dan endpoint REST `/api/*` (§8).
