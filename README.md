@@ -21,12 +21,24 @@ Buka `http://127.0.0.1:8000` → diarahkan ke halaman masuk.
 
 ## Akun demo (kata sandi: `password`)
 
+Akun demo utama: **`raka@arahin.id`**. Tiga akun lain hanya untuk mendemokan RBAC.
+
 | Surel | Peran |
 |---|---|
 | raka@arahin.id | superadmin |
 | nadia@arahin.id | editor |
 | dimas@arahin.id | verifikator |
 | bagas@arahin.id | operator |
+
+## Kesesuaian dengan ERD MK-1 (tugas MK-3)
+
+Skema, fokus CRUD, dan bukti pemenuhan setiap ketentuan tugas dijelaskan pada
+**[`docs/LAPORAN-TUGAS-MK3.md`](docs/LAPORAN-TUGAS-MK3.md)**.
+
+Ringkas: tabel mengikuti ERD MK-1 (`admin_user`, `kategori`, `poi`, `poi_foto`,
+`area_offline`, `rilis`, `pengaturan`, `override_edge`, `usulan_poi`, `laporan_rute`,
+`audit_log`); fokus CRUD = **POI + KATEGORI**; data contoh 12 kategori & 14 POI.
+Database: SQLite di `database/database.sqlite`.
 
 ## Modul dasbor (sesuai sidebar mockup)
 
@@ -77,9 +89,8 @@ app/
   Http/Controllers/   Dashboard, Poi, PoiFoto, Kategori, Rilis, AreaOffline,
                       Kalibrasi, UsulanPoi, LaporanRute, AdminUser, AuditLog,
                       Pengaturan, Auth
-  Models/             Poi, Kategori, PoiFoto, Rilis, RilisItem, AreaOffline,
-                      ProfilKecepatan, PengaturanRute, OverrideEdge, UsulanPoi,
-                      LaporanRute, AuditLog, Trayek, PengaturanApp, User
+  Models/             Poi, Kategori, PoiFoto, Rilis, AreaOffline, Pengaturan,
+                      OverrideEdge, UsulanPoi, LaporanRute, AuditLog, Trayek, User
   Services/AuditService.php     Pencatat audit log
   Support/Peran.php             Peta hak akses (RBAC)
   Support/Geo.php               BBox & haversine

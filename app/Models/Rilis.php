@@ -11,19 +11,21 @@ class Rilis extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'versi', 'catatan', 'jumlah_poi', 'jumlah_area', 'ukuran_byte',
+        'versi', 'changelog', 'area_ids', 'jumlah_poi', 'jumlah_area', 'ukuran_byte',
         'hash_mapdata', 'status', 'dibuat_oleh', 'dibuat_pada', 'diaktifkan_pada',
     ];
 
     protected $casts = [
         'versi' => 'integer',
+        'area_ids' => 'array',
         'dibuat_pada' => 'datetime',
         'diaktifkan_pada' => 'datetime',
     ];
 
-    public function items()
+    /** Area offline yang ikut dalam rilis ini (dari kolom JSON area_ids). */
+    public function area()
     {
-        return $this->hasMany(RilisItem::class, 'rilis_id')->orderBy('id');
+        return AreaOffline::whereIn('id', $this->area_ids ?? [])->get();
     }
 
     /** Rilis yang sedang aktif (hanya boleh satu). */

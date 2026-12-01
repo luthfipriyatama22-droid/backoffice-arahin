@@ -65,7 +65,7 @@ Route::middleware('auth')->group(function () {
 
     // Kalibrasi & override graf (P1)
     Route::get('/kalibrasi', [KalibrasiController::class, 'index'])->name('kalibrasi.index');
-    Route::post('/kalibrasi/kecepatan/{profil}', [KalibrasiController::class, 'updateKecepatan'])->name('kalibrasi.kecepatan');
+    Route::post('/kalibrasi/kecepatan/{kelas}', [KalibrasiController::class, 'updateKecepatan'])->name('kalibrasi.kecepatan');
     Route::post('/kalibrasi/rute', [KalibrasiController::class, 'updateRute'])->name('kalibrasi.rute');
     Route::post('/kalibrasi/uji-rute', [KalibrasiController::class, 'ujiRute'])->name('kalibrasi.uji');
     Route::post('/kalibrasi/override', [KalibrasiController::class, 'storeOverride'])->name('kalibrasi.override.store');

@@ -31,8 +31,6 @@
         .btn { width: 100%; height: 46px; border: none; border-radius: 13px; background: var(--forest-green); color: var(--warm-white); font-weight: 600; font-size: 14px; cursor: pointer; box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.22), 0 6px 16px -4px rgba(63,107,79,0.34); }
         .btn:hover { background: var(--deep-forest); }
         .err { padding: 10px 13px; border-radius: 12px; background: rgba(184,111,82,0.14); border: 1px solid rgba(184,111,82,0.3); color: var(--terracotta); font-size: 12.5px; font-weight: 600; margin-bottom: 14px; }
-        .demo { margin-top: 18px; padding: 12px 14px; border-radius: 14px; background: #F5F4EE; border: 1px solid rgba(216,203,181,0.5); font-size: 11.5px; color: var(--ink-2); line-height: 1.6; }
-        .demo b { color: var(--ink-1); }
         .foot { text-align: center; margin-top: 18px; font-size: 12px; color: var(--ink-2); }
         .foot a { color: var(--forest-green); font-weight: 700; text-decoration: none; }
     </style>
@@ -51,7 +49,7 @@
             @csrf
             <div class="field">
                 <label>Surel Admin</label>
-                <input type="email" name="email" value="{{ old('email') }}" placeholder="nama@arahin.id" required autofocus />
+                <input type="email" name="surel" value="{{ old('surel') }}" placeholder="nama@arahin.id" required autofocus />
             </div>
             <div class="field">
                 <label>Kata Sandi</label>
@@ -59,12 +57,6 @@
             </div>
             <button type="submit" class="btn">Masuk ke Konsol</button>
         </form>
-
-        <div class="demo">
-            <b>Akun demo</b> (kata sandi: <b>password</b>)<br />
-            raka@arahin.id · superadmin &nbsp;|&nbsp; nadia@arahin.id · editor<br />
-            dimas@arahin.id · verifikator &nbsp;|&nbsp; bagas@arahin.id · operator
-        </div>
 
         <div class="foot">Belum punya akun? <a href="{{ route('register') }}">Daftar</a></div>
     </div>

@@ -20,7 +20,7 @@ class AuditService
         $user = auth()->user();
 
         AuditLog::create([
-            'user_id'    => $user?->id,
+            'admin_id'   => $user?->id,
             'admin_nama' => $user?->name,
             'peran'      => $user?->peran,
             'aksi'       => $aksi,

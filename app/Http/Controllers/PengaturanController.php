@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\PengaturanApp;
+use App\Models\Pengaturan;
 use App\Models\Trayek;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
@@ -15,9 +15,9 @@ class PengaturanController extends Controller
         return view('arahin.pengaturan', [
             'trayek'     => Trayek::orderBy('id')->get(),
             'pengaturan' => [
-                'versi_minimum'    => PengaturanApp::ambil('versi_minimum', '1.0.0'),
-                'ai_planner_aktif' => (bool) PengaturanApp::ambil('ai_planner_aktif', false),
-                'pengumuman'       => PengaturanApp::ambil('pengumuman', ''),
+                'versi_minimum'    => Pengaturan::ambil('versi_minimum', '1.0.0', 'app'),
+                'ai_planner_aktif' => (bool) Pengaturan::ambil('ai_planner_aktif', false, 'app'),
+                'pengumuman'       => Pengaturan::ambil('pengumuman', '', 'app'),
             ],
         ]);
     }
@@ -52,10 +52,10 @@ class PengaturanController extends Controller
             'pengumuman'    => 'nullable|string|max:500',
         ]);
 
-        PengaturanApp::simpan('versi_minimum', $data['versi_minimum']);
-        PengaturanApp::simpan('pengumuman', $data['pengumuman'] ?? '');
+        Pengaturan::simpan('versi_minimum', $data['versi_minimum'], 'app');
+        Pengaturan::simpan('pengumuman', $data['pengumuman'] ?? '', 'app');
 
-        AuditService::catat('update', 'pengaturan_app', null, null, $data);
+        AuditService::catat('update', 'pengaturan', null, null, $data);
 
         return back()->with('success', 'Pengaturan aplikasi diperbarui.');
     }
@@ -65,10 +65,10 @@ class PengaturanController extends Controller
     {
         $this->izinkan('publishRilis');
 
-        $baru = ! (bool) PengaturanApp::ambil('ai_planner_aktif', false);
-        PengaturanApp::simpan('ai_planner_aktif', $baru ? 1 : 0);
+        $baru = ! (bool) Pengaturan::ambil('ai_planner_aktif', false, 'app');
+        Pengaturan::simpan('ai_planner_aktif', $baru ? 1 : 0, 'app');
 
-        AuditService::catat('update', 'pengaturan_app', null,
+        AuditService::catat('update', 'pengaturan', null,
             ['ai_planner_aktif' => ! $baru], ['ai_planner_aktif' => $baru]);
 
         return back()->with('success', 'Saklar AI Mobility Planner ' . ($baru ? 'diaktifkan' : 'dinonaktifkan') . '.');

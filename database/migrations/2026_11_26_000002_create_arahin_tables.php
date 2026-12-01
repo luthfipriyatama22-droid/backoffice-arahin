@@ -80,7 +80,8 @@ return new class extends Migration
         Schema::create('rilis', function (Blueprint $table) {
             $table->id();
             $table->integer('versi')->unique();
-            $table->text('catatan');
+            $table->text('changelog');                   // ERD: changelog
+            $table->text('area_ids')->nullable();        // ERD: area_ids (JSON daftar id area_offline)
             $table->integer('jumlah_poi')->nullable();
             $table->integer('jumlah_area')->nullable();
             $table->unsignedBigInteger('ukuran_byte')->nullable();
@@ -91,27 +92,16 @@ return new class extends Migration
             $table->timestamp('diaktifkan_pada')->nullable();
         });
 
-        Schema::create('rilis_item', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('rilis_id')->constrained('rilis')->cascadeOnDelete();
-            $table->string('aksi');                  // tambah|ubah|hapus|publish
-            $table->string('entitas');               // poi|kategori|area_offline
-            $table->unsignedBigInteger('entitas_id')->nullable();
-            $table->string('ringkasan')->nullable();
-        });
-
         // ===== KALIBRASI RUTE =====
-        Schema::create('profil_kecepatan', function (Blueprint $table) {
-            $table->id();
-            $table->string('kelas_jalan')->unique();
-            $table->string('label')->nullable();
-            $table->double('km_per_jam')->default(30);
-            $table->boolean('aktif')->default(true);
-        });
-
-        Schema::create('pengaturan_rute', function (Blueprint $table) {
-            $table->string('kunci')->primary();
-            $table->string('nilai');
+        // ERD: satu tabel pengaturan(kelompok, kunci, nilai) menggantikan
+        // profil_kecepatan + pengaturan_rute + pengaturan_app.
+        Schema::create('pengaturan', function (Blueprint $table) {
+            $table->string('kelompok');              // kecepatan | rute | app
+            $table->string('kunci');
+            $table->text('nilai');
+            $table->unsignedBigInteger('diubah_oleh')->nullable();
+            $table->timestamp('diubah_pada')->nullable();
+            $table->primary(['kelompok', 'kunci']);
         });
 
         Schema::create('override_edge', function (Blueprint $table) {
@@ -158,7 +148,7 @@ return new class extends Migration
         // ===== OPERASIONAL =====
         Schema::create('audit_log', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('user_id')->nullable();
+            $table->foreignId('admin_id')->nullable()->constrained('admin_user')->nullOnDelete();
             $table->string('admin_nama')->nullable();
             $table->string('peran')->nullable();
             $table->string('aksi');
@@ -178,19 +168,14 @@ return new class extends Migration
             $table->string('tarif')->nullable();
             $table->string('jadwal')->nullable();
         });
-
-        Schema::create('pengaturan_app', function (Blueprint $table) {
-            $table->string('kunci')->primary();
-            $table->string('nilai');
-        });
     }
 
     public function down(): void
     {
         foreach ([
-            'pengaturan_app', 'trayek', 'audit_log', 'laporan_rute', 'usulan_poi',
-            'override_edge', 'pengaturan_rute', 'profil_kecepatan',
-            'rilis_item', 'rilis', 'area_offline', 'poi_foto', 'poi', 'kategori',
+            'trayek', 'audit_log', 'laporan_rute', 'usulan_poi',
+            'override_edge', 'pengaturan',
+            'rilis', 'area_offline', 'poi_foto', 'poi', 'kategori',
         ] as $tabel) {
             Schema::dropIfExists($tabel);
         }

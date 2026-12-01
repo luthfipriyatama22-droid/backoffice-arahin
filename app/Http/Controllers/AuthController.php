@@ -20,13 +20,13 @@ class AuthController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
+            'surel' => 'required|email|unique:admin_user,surel',
             'password' => 'required|min:8|confirmed',
         ]);
 
         $user = User::create([
             'name' => $request->name,
-            'email' => $request->email,
+            'surel' => $request->surel,
             'password' => Hash::make($request->password),
             'peran' => 'editor',
             'aktif' => true,
@@ -49,7 +49,7 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email' => 'required|email',
+            'surel' => 'required|email',
             'password' => 'required',
         ]);
 
@@ -59,8 +59,8 @@ class AuthController extends Controller
                 Auth::logout();
 
                 return back()->withErrors([
-                    'email' => 'Akun ini sedang dinonaktifkan.',
-                ])->onlyInput('email');
+                    'surel' => 'Akun ini sedang dinonaktifkan.',
+                ])->onlyInput('surel');
             }
 
             $request->session()->regenerate();
@@ -72,8 +72,8 @@ class AuthController extends Controller
         }
 
         return back()->withErrors([
-            'email' => 'Email atau password tidak sesuai.',
-        ])->onlyInput('email');
+            'surel' => 'Surel atau kata sandi tidak sesuai.',
+        ])->onlyInput('surel');
     }
 
     // Memproses Logout

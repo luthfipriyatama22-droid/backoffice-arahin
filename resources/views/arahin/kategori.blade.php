@@ -118,7 +118,9 @@
                     </button>
                 </form>
 
-                <form method="POST" action="{{ route('kategori.destroy', $kat) }}" onsubmit="return confirm(@js('Hapus kategori ' . $kat->nama . '?' . ($used > 0 ? ' ' . $used . ' POI di kategori ini akan dipindah ke Tanpa Kategori.' : '')))">
+                <form method="POST" action="{{ route('kategori.destroy', $kat) }}" onsubmit="return confirm(@js($used > 0
+                    ? 'Kategori ' . $kat->nama . ' tidak bisa dihapus karena masih dipakai ' . $used . ' POI.'
+                    : 'Hapus kategori ' . $kat->nama . '?'))">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn-danger" title="Hapus kategori" style="height:32px; padding:0 12px; font-size:12px; border-radius:10px;">Hapus</button>

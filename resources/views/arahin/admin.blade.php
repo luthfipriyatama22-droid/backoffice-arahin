@@ -17,7 +17,7 @@
             @foreach ($users as $u)
                 <tr>
                     <td style="font-weight:700;">{{ $u->name }}</td>
-                    <td>{{ $u->email }}</td>
+                    <td>{{ $u->surel }}</td>
                     <td><span style="padding:4px 10px; border-radius:8px; background:#E5EBDD; color:#3F6B4F; font-size:12px; font-weight:700; text-transform:uppercase;">{{ $u->peran }}</span></td>
                     <td class="tabular" style="color:#737A73;">{{ optional($u->updated_at)->format('d M Y · H:i') ?? '-' }}</td>
                     <td><span style="padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; background:{{ $u->aktif ? '#E5EBDD' : '#F5F4EE' }}; color:{{ $u->aktif ? '#3F6B4F' : '#737A73' }};">{{ $u->aktif ? 'Aktif' : 'Nonaktif' }}</span></td>
@@ -57,7 +57,7 @@
         </div>
         <div>
             <label class="field-label">Surel</label>
-            <input class="field-input" type="email" name="email" required placeholder="nama@arahin.id" />
+            <input class="field-input" type="email" name="surel" required placeholder="nama@arahin.id" />
         </div>
         <div>
             <label class="field-label">Peran</label>

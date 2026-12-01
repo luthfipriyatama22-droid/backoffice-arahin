@@ -11,14 +11,14 @@ class AuditLog extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'user_id', 'admin_nama', 'peran', 'aksi', 'entitas', 'entitas_id',
+        'admin_id', 'admin_nama', 'peran', 'aksi', 'entitas', 'entitas_id',
         'nilai_lama', 'nilai_baru', 'alamat_ip', 'waktu',
     ];
 
     protected $casts = ['waktu' => 'datetime'];
 
-    public function user()
+    public function admin()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'admin_id');
     }
 }

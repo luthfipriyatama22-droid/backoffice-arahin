@@ -90,7 +90,7 @@
                 <span class="tabular" style="font-size:12px; color:#737A73;">{{ $aktifRilis && $aktifRilis->diaktifkan_pada ? $aktifRilis->diaktifkan_pada->format('d M Y · H:i') : '—' }}</span>
             </div>
             <h2 style="font-size:18px; font-weight:700; margin:10px 0 4px 0;">{{ $aktifRilis ? 'Rilis Dataset v' . $aktifVersi : 'Belum ada rilis aktif' }}</h2>
-            <p style="font-size:13px; color:#737A73; margin:0; line-height:1.5;">{{ $aktifRilis->catatan ?? 'Buat rilis pertama dari POI yang sudah dipublikasikan.' }}</p>
+            <p style="font-size:13px; color:#737A73; margin:0; line-height:1.5;">{{ $aktifRilis->changelog ?? 'Buat rilis pertama dari POI yang sudah dipublikasikan.' }}</p>
         </div>
 
         <div class="arahin-sub tabular" style="padding:12px; border-radius:14px; font-size:12px; display:flex; flex-direction:column; gap:4px;">

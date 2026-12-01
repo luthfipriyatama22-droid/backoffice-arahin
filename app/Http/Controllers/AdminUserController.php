@@ -25,7 +25,7 @@ class AdminUserController extends Controller
 
         $data = $request->validate([
             'name'     => 'required|string|max:120',
-            'email'    => 'required|email|unique:users,email',
+            'surel'    => 'required|email|unique:admin_user,surel',
             'peran'    => 'required|in:' . implode(',', Peran::semua()),
             'password' => 'required|string|min:6',
         ]);

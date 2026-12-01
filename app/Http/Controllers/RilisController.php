@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\AreaOffline;
 use App\Models\Poi;
 use App\Models\Rilis;
-use App\Models\RilisItem;
 use App\Services\AuditService;
 use App\Support\Geo;
 use Illuminate\Http\Request;
@@ -22,7 +21,7 @@ class RilisController extends Controller
         $luarBbox = $terbit->filter(fn ($p) => ! $p->dalamBbox());
 
         return view('arahin.rilis', [
-            'rilis'      => Rilis::with('items')->orderByDesc('versi')->get(),
+            'rilis'      => Rilis::orderByDesc('versi')->get(),
             'aktif'      => Rilis::aktif(),
             'jumlahTerbit' => $terbit->count(),
             'tanpaFoto'  => $tanpaFoto,
@@ -36,7 +35,7 @@ class RilisController extends Controller
     {
         $this->izinkan('publishRilis');
 
-        $request->validate(['catatan' => 'required|string|min:10']);
+        $request->validate(['changelog' => 'required|string|min:10']);
 
         $terbit = Poi::aktif()->where('status', 'published')->with('fotos')->get();
 
@@ -63,7 +62,8 @@ class RilisController extends Controller
 
         $rilis = Rilis::create([
             'versi'           => $versi,
-            'catatan'         => $request->string('catatan')->toString(),
+            'changelog'       => $request->string('changelog')->toString(),
+            'area_ids'        => AreaOffline::orderBy('id')->pluck('id')->all(),
             'jumlah_poi'      => $terbit->count(),
             'jumlah_area'     => AreaOffline::count(),
             'ukuran_byte'     => strlen($kanonik) * 1024,
@@ -72,26 +72,6 @@ class RilisController extends Controller
             'dibuat_oleh'     => auth()->user()->name,
             'dibuat_pada'     => now(),
         ]);
-
-        foreach ($terbit as $p) {
-            RilisItem::create([
-                'rilis_id'   => $rilis->id,
-                'aksi'       => 'tambah',
-                'entitas'    => 'poi',
-                'entitas_id' => $p->id,
-                'ringkasan'  => "{$p->nama} (" . ($p->kategori?->nama ?? 'Tanpa Kategori') . ")",
-            ]);
-        }
-
-        foreach (AreaOffline::all() as $a) {
-            RilisItem::create([
-                'rilis_id'  => $rilis->id,
-                'aksi'      => 'ubah',
-                'entitas'   => 'area_offline',
-                'entitas_id'=> $a->id,
-                'ringkasan' => "{$a->berkas} ({$a->ukuran_label})",
-            ]);
-        }
 
         // Terbitkan: rilis aktif sebelumnya ditandai ditarik.
         Rilis::where('status', 'aktif')->update(['status' => 'ditarik']);
@@ -130,8 +110,9 @@ class RilisController extends Controller
 
         $isi = [
             'rilis'   => "v{$rilis->versi}",
-            'catatan' => $rilis->catatan,
+            'changelog' => $rilis->changelog,
             'hash'    => $rilis->hash_mapdata,
+            'area_ids' => $rilis->area_ids ?? [],
             'attribution' => '© OpenStreetMap contributors',
             'poi'     => $terbit->toArray(),
         ];

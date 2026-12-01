@@ -10,18 +10,18 @@
 
         <div class="tabular" style="display:flex; flex-direction:column; gap:10px;">
             @foreach ($profil as $sp)
-                <form method="POST" action="{{ route('kalibrasi.kecepatan', $sp) }}" class="arahin-sub" style="padding:10px 14px; border-radius:14px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
-                    @csrf
-                    <div style="min-width:0;">
-                        <div style="font-size:13px; font-weight:700; text-transform:uppercase; color:#3F6B4F;">{{ $sp->kelas_jalan }}</div>
-                        <div style="font-size:12px; color:#737A73;">{{ $sp->label }}</div>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:6px;">
-                        <input type="number" min="1" max="120" value="{{ (int) $sp->km_per_jam }}" name="km_per_jam" onchange="this.form.submit()" class="field-input tabular" style="width:74px; height:36px; text-align:right; font-weight:700;" />
-                        <span style="font-size:12px; font-weight:600; color:#737A73;">km/j</span>
-                    </div>
-                </form>
-            @endforeach
+                            <form method="POST" action="{{ route('kalibrasi.kecepatan', $sp['kelas_jalan']) }}" class="arahin-sub" style="padding:10px 14px; border-radius:14px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                                @csrf
+                                <div style="min-width:0;">
+                                    <div style="font-size:13px; font-weight:700; text-transform:uppercase; color:#3F6B4F;">{{ $sp['kelas_jalan'] }}</div>
+                                    <div style="font-size:12px; color:#737A73;">{{ $sp['label'] }}</div>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <input type="number" min="1" max="120" value="{{ (int) $sp['km_per_jam'] }}" name="km_per_jam" onchange="this.form.submit()" class="field-input tabular" style="width:74px; height:36px; text-align:right; font-weight:700;" />
+                                    <span style="font-size:12px; font-weight:600; color:#737A73;">km/j</span>
+                                </div>
+                            </form>
+                        @endforeach
         </div>
 
         <div class="arahin-glass" style="padding:14px; border-radius:16px;">

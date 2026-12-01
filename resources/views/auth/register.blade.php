@@ -50,7 +50,7 @@
             </div>
             <div class="field">
                 <label>Surel</label>
-                <input type="email" name="email" value="{{ old('email') }}" required />
+                <input type="email" name="surel" value="{{ old('surel') }}" required />
             </div>
             <div class="field">
                 <label>Kata Sandi</label>

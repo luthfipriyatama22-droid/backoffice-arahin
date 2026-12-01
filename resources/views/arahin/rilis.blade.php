@@ -39,7 +39,7 @@
                 </div>
             </div>
 
-            <p style="margin:0; font-size:14px; color:{{ $isAktif ? '#E5EBDD' : '#202420' }}; line-height:1.5;"><strong>Changelog:</strong> {{ $rel->catatan }}</p>
+            <p style="margin:0; font-size:14px; color:{{ $isAktif ? '#E5EBDD' : '#202420' }}; line-height:1.5;"><strong>Changelog:</strong> {{ $rel->changelog }}</p>
 
             <div class="tabular" style="display:flex; flex-wrap:wrap; gap:16px; font-size:12px; color:{{ $isAktif ? 'rgba(229,235,221,0.88)' : '#737A73' }};">
                 <span>POI Published: <strong>{{ $rel->jumlah_poi }}</strong></span>
@@ -50,12 +50,12 @@
             </div>
 
             <div style="padding-top:10px; border-top:1px solid {{ $isAktif ? 'rgba(250,250,247,0.18)' : '#EFECE4' }}; display:flex; flex-wrap:wrap; gap:8px;">
-                @foreach ($rel->items as $it)
-                    <span style="padding:4px 10px; border-radius:8px; background:{{ $isAktif ? 'rgba(250,250,247,0.14)' : '#F5F4EE' }}; font-size:11.5px;">
-                        <strong>[{{ strtoupper($it->aksi) }}]</strong> {{ $it->ringkasan }}
-                    </span>
-                @endforeach
-            </div>
+                            @foreach ($rel->area() as $ar)
+                                <span style="padding:4px 10px; border-radius:8px; background:{{ $isAktif ? 'rgba(250,250,247,0.14)' : '#F5F4EE' }}; font-size:11.5px;">
+                                    <strong>[AREA]</strong> {{ $ar->nama }} · {{ $ar->ukuran_label }}
+                                </span>
+                            @endforeach
+                        </div>
         </div>
     @empty
         <div class="arahin-card" style="padding:24px; border-radius:22px; text-align:center; color:#737A73;">Belum ada rilis dataset.</div>

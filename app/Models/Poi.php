@@ -85,8 +85,8 @@ class Poi extends Model
     /** Estimasi waktu tempuh (menit) memakai kecepatan kelas jalan primer. */
     public function waktuMenit(): int
     {
-        $primer = ProfilKecepatan::where('kelas_jalan', 'primary')->value('km_per_jam') ?: 40;
-        $pengali = (float) (PengaturanRute::ambil('pengali_jam_sibuk') ?? 1);
+        $primer = Pengaturan::kmPerJam('primary') ?: 40;
+        $pengali = (float) (Pengaturan::ambil('pengali_jam_sibuk', 1, 'rute') ?? 1);
 
         return max(1, (int) round(($this->jarakKm() / $primer) * 60 * $pengali));
     }

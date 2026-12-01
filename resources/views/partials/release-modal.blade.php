@@ -19,7 +19,7 @@
             </div>
             <div>
                 <label class="field-label">Catatan Rilis / Changelog (Wajib) *</label>
-                <textarea class="field-textarea" name="catatan" rows="3" required placeholder="Tuliskan ringkasan perubahan POI, kategori, atau kalibrasi rute..."></textarea>
+                <textarea class="field-textarea" name="changelog" rows="3" required placeholder="Tuliskan ringkasan perubahan POI, kategori, atau kalibrasi rute..."></textarea>
             </div>
             <div style="display:flex; gap:10px;">
                 <button type="button" onclick="closeModal()" class="btn-secondary" style="flex:1; height:42px; font-size:13px;">Batal</button>

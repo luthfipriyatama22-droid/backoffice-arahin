@@ -6,7 +6,6 @@ use App\Models\Kategori;
 use App\Models\Poi;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 /** CRUD kategori POI (CRUD ARAHIN §6.2). */
 class KategoriController extends Controller
@@ -75,7 +74,7 @@ class KategoriController extends Controller
         return back()->with('success', "Kategori \"{$kategori->nama}\" " . ($kategori->aktif ? 'diaktifkan' : 'dinonaktifkan') . '.');
     }
 
-    /** Hapus kategori. POI yang memakainya dipindah menjadi "Tanpa Kategori". */
+    /** Hapus kategori. Ditolak bila masih dipakai POI (integritas referensial ERD §3). */
     public function destroy(Kategori $kategori)
     {
         $this->izinkan('crudKategori');
@@ -83,18 +82,14 @@ class KategoriController extends Controller
         $nama = $kategori->nama;
         $jumlahPoi = Poi::where('kategori_id', $kategori->id)->count();
 
-        DB::transaction(function () use ($kategori) {
-            // Lepaskan POI dulu agar tidak melanggar foreign key, lalu hapus kategori.
-            Poi::where('kategori_id', $kategori->id)->update(['kategori_id' => null]);
-            $kategori->delete();
-        });
+        if ($jumlahPoi > 0) {
+            return back()->with('error', 'Kategori "' . $nama . '" tidak bisa dihapus: masih dipakai oleh ' . $jumlahPoi . ' POI. Pindahkan POI ke kategori lain terlebih dahulu.');
+        }
 
-        AuditService::catat('delete', 'kategori', $kategori->id,
-            ['nama' => $nama, 'poi_dipindah' => $jumlahPoi], null);
+        $kategori->delete();
 
-        $pesan = "Kategori \"{$nama}\" dihapus."
-            . ($jumlahPoi > 0 ? " {$jumlahPoi} POI dipindah ke Tanpa Kategori." : '');
+        AuditService::catat('delete', 'kategori', $kategori->id, ['nama' => $nama], null);
 
-        return back()->with('success', $pesan);
+        return back()->with('success', 'Kategori "' . $nama . '" dihapus.');
     }
 }

@@ -3,8 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\OverrideEdge;
-use App\Models\PengaturanRute;
-use App\Models\ProfilKecepatan;
+use App\Models\Pengaturan;
 use App\Services\AuditService;
 use App\Support\Geo;
 use Illuminate\Http\Request;
@@ -15,45 +14,48 @@ class KalibrasiController extends Controller
     /** Layar kalibrasi: profil kecepatan, uji rute A->B, override graf. */
     public function index()
     {
+        $rute = Pengaturan::kelompok('rute');
+
         $asal = [
             'nama' => 'Stasiun Purwokerto',
-            'lat'  => (float) PengaturanRute::ambil('uji_asal_lat', -7.4192),
-            'lon'  => (float) PengaturanRute::ambil('uji_asal_lon', 109.2220),
+            'lat'  => (float) ($rute['uji_asal_lat'] ?? -7.4192),
+            'lon'  => (float) ($rute['uji_asal_lon'] ?? 109.2220),
         ];
         $tujuan = [
             'nama' => 'Lokawisata Baturraden',
-            'lat'  => (float) PengaturanRute::ambil('uji_tujuan_lat', -7.3150),
-            'lon'  => (float) PengaturanRute::ambil('uji_tujuan_lon', 109.2289),
+            'lat'  => (float) ($rute['uji_tujuan_lat'] ?? -7.3150),
+            'lon'  => (float) ($rute['uji_tujuan_lon'] ?? 109.2289),
         ];
 
-        $primary = (float) (ProfilKecepatan::where('kelas_jalan', 'primary')->value('km_per_jam') ?: 40);
-        $pengali = (float) (PengaturanRute::ambil('pengali_jam_sibuk') ?? 1);
+        $primary = Pengaturan::kmPerJam('primary') ?: 40;
+        $pengali = (float) ($rute['pengali_jam_sibuk'] ?? 1);
 
         $jarak = round(Geo::jarakMeter($asal['lat'], $asal['lon'], $tujuan['lat'], $tujuan['lon']) / 1000, 1);
         $menit = max(1, (int) round(($jarak / $primary) * 60 * $pengali));
 
         return view('arahin.kalibrasi', [
-            'profil'   => ProfilKecepatan::orderBy('id')->get(),
-            'rute'     => PengaturanRute::all()->pluck('nilai', 'kunci'),
+            'profil'   => Pengaturan::profilKecepatan(),
+            'rute'     => $rute,
             'override' => OverrideEdge::orderBy('id')->get(),
             'uji'      => ['asal' => $asal, 'tujuan' => $tujuan, 'jarak' => $jarak, 'menit' => $menit],
         ]);
     }
 
     /** Ubah kecepatan sebuah kelas jalan (validasi > 0). */
-    public function updateKecepatan(Request $request, ProfilKecepatan $profil)
+    public function updateKecepatan(Request $request, string $kelas)
     {
         $this->izinkan('kalibrasiOverride');
 
         $data = $request->validate(['km_per_jam' => 'required|numeric|gt:0|max:120']);
 
-        $lama = $profil->km_per_jam;
-        $profil->update(['km_per_jam' => $data['km_per_jam']]);
+        $lama = Pengaturan::kmPerJam($kelas);
+        Pengaturan::simpanKecepatan($kelas, (float) $data['km_per_jam']);
 
-        AuditService::catat('update', 'profil_kecepatan', $profil->id,
-            ['km_per_jam' => $lama], ['km_per_jam' => $profil->km_per_jam]);
+        AuditService::catat('update', 'pengaturan', null,
+            ['kelas_jalan' => $kelas, 'km_per_jam' => $lama],
+            ['kelas_jalan' => $kelas, 'km_per_jam' => (float) $data['km_per_jam']]);
 
-        return back()->with('success', "Kecepatan {$profil->kelas_jalan} diperbarui ke {$profil->km_per_jam} km/j.");
+        return back()->with('success', "Kecepatan {$kelas} diperbarui ke {$data['km_per_jam']} km/j.");
     }
 
     /** Ubah pengaturan rute (detour, penalti belok, pengali jam sibuk). */
@@ -68,10 +70,10 @@ class KalibrasiController extends Controller
         ]);
 
         foreach ($data as $kunci => $nilai) {
-            PengaturanRute::simpan($kunci, $nilai);
+            Pengaturan::simpan($kunci, $nilai, 'rute');
         }
 
-        AuditService::catat('update', 'pengaturan_rute', null, null, $data);
+        AuditService::catat('update', 'pengaturan', null, null, $data);
 
         return back()->with('success', 'Pengaturan kalibrasi rute diperbarui.');
     }
@@ -87,7 +89,7 @@ class KalibrasiController extends Controller
         ]);
 
         foreach ($data as $kunci => $nilai) {
-            PengaturanRute::simpan('uji_' . $kunci, $nilai);
+            Pengaturan::simpan('uji_' . $kunci, $nilai, 'rute');
         }
 
         return back()->with('success', 'Simulasi rute diperbarui.');

@@ -14,13 +14,20 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
+     * Tabel akun admin sesuai ERD MK-1: ADMIN_USER.
+     *
+     * @var string
+     */
+    protected $table = 'admin_user';
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var list<string>
      */
     protected $fillable = [
         'name',
-        'email',
+        'surel',
         'password',
         'peran',
         'aktif',
@@ -47,6 +54,12 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /** Surel dipakai Laravel untuk fitur reset kata sandi. */
+    public function getEmailForPasswordReset(): string
+    {
+        return (string) $this->surel;
     }
 
     /** Label peran admin (CRUD ARAHIN §3). */
