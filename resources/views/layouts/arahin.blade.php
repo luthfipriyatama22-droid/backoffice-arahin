@@ -219,7 +219,7 @@
         summary.btn-summary::-webkit-details-marker { display: none; }
 
         /* Toolbar aksi pada tabel Akun Admin (susunan rapi: satu baris tombol + panel form) */
-        .aksi-admin { display: inline-flex; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-end; gap: 8px; }
+        .aksi-admin { display: inline-flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: 8px; max-width: 360px; }
         .aksi-admin form { margin: 0; }
         .aksi-btn {
             height: 30px; padding: 0 12px; border-radius: 9px;
@@ -234,6 +234,8 @@
         .aksi-btn-hijau:hover { background: #DCE7D1; }
         .aksi-btn-kuning { background: rgba(198, 154, 85, 0.16); border-color: rgba(198, 154, 85, 0.42); color: #8C682B; }
         .aksi-btn-kuning:hover { background: rgba(198, 154, 85, 0.26); }
+        .aksi-btn-merah { background: rgba(184, 111, 82, 0.12); border-color: rgba(184, 111, 82, 0.32); color: #B86F52; }
+        .aksi-btn-merah:hover { background: rgba(184, 111, 82, 0.20); }
         .aksi-menu { display: inline-block; }
         .aksi-menu > summary { list-style: none; }
         .aksi-menu > summary::-webkit-details-marker { display: none; }

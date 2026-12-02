@@ -46,6 +46,28 @@
                                     <button type="submit" class="aksi-btn aksi-btn-hijau">Simpan</button>
                                 </form>
                             </details>
+
+                            <details class="aksi-menu">
+                                <summary class="aksi-btn aksi-btn-kuning">Ubah Peran</summary>
+                                <form method="POST" action="{{ route('admin.peran', $u) }}" class="aksi-panel">
+                                    @csrf
+                                    <select class="field-input" name="peran" @disabled($u->id === auth()->id())>
+                                        @foreach (\App\Support\Peran::semua() as $p)
+                                            <option value="{{ $p }}" @selected($u->peran === $p)>{{ \App\Support\Peran::label($p) }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="aksi-btn aksi-btn-hijau" @disabled($u->id === auth()->id())>Simpan</button>
+                                </form>
+                            </details>
+
+                            @if ($u->id !== auth()->id())
+                                <form method="POST" action="{{ route('admin.destroy', $u) }}"
+                                      onsubmit="return confirm('Hapus akun {{ $u->surel }}? Tindakan ini permanen dan tidak bisa dibatalkan.');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="aksi-btn aksi-btn-merah">Hapus</button>
+                                </form>
+                            @endif
                         </div>
                     </td>
                 </tr>
@@ -55,7 +77,8 @@
 </div>
 
 <div style="font-size:12px; color:#737A73;">
-    Catatan Integritas (CRUD ARAHIN §6.10): Akun yang memiliki jejak audit tidak dapat dihapus permanen, hanya dinonaktifkan. Setiap akun wajib memiliki <strong>PIN 6 digit (2FA)</strong> untuk verifikasi saat masuk dasbor.
+    Superadmin dapat menambah akun, <strong>mengubah peran</strong>, mengganti kata sandi/PIN, menonaktifkan, dan <strong>menghapus akun admin lain</strong>.
+    Akun yang sedang Anda gunakan serta superadmin aktif terakhir tidak dapat dihapus atau diturunkan perannya. Setiap penghapusan dan perubahan peran tercatat di <strong>Audit Log</strong>.
 </div>
 
 <div id="formTambahAdmin" class="arahin-card" style="padding:20px; border-radius:22px;">

@@ -99,6 +99,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/akun-admin/{user}/toggle', [AdminUserController::class, 'toggle'])->name('admin.toggle');
     Route::post('/akun-admin/{user}/reset', [AdminUserController::class, 'reset'])->name('admin.reset');
     Route::post('/akun-admin/{user}/pin', [AdminUserController::class, 'updatePin'])->name('admin.pin');
+    Route::post('/akun-admin/{user}/peran', [AdminUserController::class, 'updatePeran'])->name('admin.peran');
+    Route::delete('/akun-admin/{user}', [AdminUserController::class, 'destroy'])->name('admin.destroy');
 
     // Audit log (P1)
     Route::get('/audit', [AuditLogController::class, 'index'])->name('audit.index');
