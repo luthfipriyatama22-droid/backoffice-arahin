@@ -40,7 +40,8 @@ class GoogleAuthController extends Controller
     {
         if (! self::terkonfigurasi()) {
             return redirect()->route('login')->withErrors([
-                'surel' => 'Login Google belum aktif. Isi GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET pada berkas .env.',
+                'surel' => 'Login Google belum aktif. Isi GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET di .env, '
+                    . 'lalu jalankan "php artisan config:clear". Panduan: docs/SETUP-GOOGLE-LOGIN.md',
             ]);
         }
 

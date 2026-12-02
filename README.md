@@ -22,7 +22,9 @@ Buka `http://127.0.0.1:8000` → diarahkan ke halaman masuk.
 ## Akun demo (kata sandi: `password`, PIN 2FA: `123456`)
 
 Akun demo utama: **`raka@arahin.id`**. Tiga akun lain hanya untuk mendemokan RBAC.
-Semua akun menggunakan verifikasi 2 tahap (**Surel + Kata Sandi**, lalu **PIN 6 digit**).
+Akun hasil seeder memakai verifikasi 2 tahap (**Surel + Kata Sandi**, lalu **PIN 6 digit**).
+Akun yang tidak punya PIN (mis. hasil pendaftaran mandiri) cukup masuk dengan kata sandi;
+PIN bersifat opsional dan diatur superadmin di layar **Akun Admin**.
 
 | Surel | Peran | PIN 2FA |
 |---|---|---|
@@ -52,6 +54,16 @@ http://127.0.0.1:8000/auth/google/callback
 Surel Google yang sudah terdaftar sebagai admin akan ditautkan otomatis; surel baru
 didaftarkan sebagai **Editor Data**. Selama kredensial belum diisi, tombol tersebut
 menampilkan pesan bahwa login Google belum aktif.
+
+**Panduan langkah demi langkah (Google Cloud Console): [`docs/SETUP-GOOGLE-LOGIN.md`](docs/SETUP-GOOGLE-LOGIN.md).**
+Cek status konfigurasi kapan saja:
+
+```bash
+php artisan google:cek
+```
+
+Perintah itu menampilkan apakah kredensial sudah terisi dan **Redirect URI persis** yang
+harus didaftarkan di Google Cloud Console.
 
 ### Verifikasi email saat mendaftar
 

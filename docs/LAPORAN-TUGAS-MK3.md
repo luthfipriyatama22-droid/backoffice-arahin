@@ -209,6 +209,9 @@ Ada **tiga jalur masuk**:
   belum verifikasi email ditolak dengan pesan masing-masing.
 - Tahap 2 menampilkan jendela **PIN 6 digit**; login baru selesai setelah PIN cocok
   (`Auth::login()` + `regenerate()`). Salah PIN maksimal 5 kali, PIN kedaluwarsa 5 menit.
+- **PIN bersifat opsional**: akun yang belum punya PIN langsung masuk setelah kata sandi
+  benar. Pendaftaran mandiri tidak meminta PIN; superadmin dapat menambahkannya lewat
+  layar Akun Admin bila 2FA ingin diaktifkan untuk akun tersebut.
 
 **2. Masuk dengan Google** (`GET /auth/google` → `/auth/google/callback`)
 
@@ -218,6 +221,8 @@ Ada **tiga jalur masuk**:
 - Kredensial diisi di `.env` (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
   `GOOGLE_REDIRECT_URI`). Bila belum diisi, tombol memberi pesan bahwa login Google
   belum aktif — aplikasi tetap berjalan normal.
+- Panduan lengkap: `docs/SETUP-GOOGLE-LOGIN.md`; cek status dengan `php artisan google:cek`
+  (menampilkan Redirect URI persis yang harus didaftarkan).
 
 **3. Pendaftaran mandiri dengan verifikasi email** (`POST /register`)
 

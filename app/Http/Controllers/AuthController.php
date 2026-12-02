@@ -33,10 +33,6 @@ class AuthController extends Controller
             'name'     => 'required|string|max:255',
             'surel'    => 'required|email|unique:admin_user,surel',
             'password' => 'required|min:8|confirmed',
-            'pin'      => 'required|digits:6',
-        ], [
-            'pin.required' => 'PIN 6 digit wajib diisi.',
-            'pin.digits'   => 'PIN harus terdiri dari tepat 6 digit angka.',
         ]);
 
         // Kode 6 digit yang dikirim ke surel pendaftar.
@@ -46,7 +42,6 @@ class AuthController extends Controller
             'name'     => $request->name,
             'surel'    => $request->surel,
             'password' => Hash::make($request->password),
-            'pin'      => Hash::make($request->pin),
             'peran'    => 'editor',
             // Aktif setelah kode verifikasi email dimasukkan.
             'aktif'    => false,
@@ -231,11 +226,18 @@ class AuthController extends Controller
             ])->onlyInput('surel');
         }
 
-        // Pastikan akun memiliki PIN 2FA sebelum masuk ke tahap verifikasi PIN.
+        // Akun tanpa PIN (mis. hasil pendaftaran mandiri) boleh langsung masuk.
+        // PIN bersifat opsional dan hanya diatur superadmin lewat layar Akun Admin.
         if (! $user->hasPin()) {
-            return back()->withErrors([
-                'surel' => 'Akun ini belum memiliki PIN 2FA. Hubungi superadmin untuk mengatur PIN.',
-            ])->onlyInput('surel');
+            Auth::login($user);
+            $request->session()->regenerate();
+
+            AuditService::catat('login', 'admin_user', $user->id, null, [
+                'nama'   => $user->name,
+                'metode' => 'sandi',
+            ]);
+
+            return redirect('/dashboard');
         }
 
         // Simpan status verifikasi tahap 1 di sesi server (belum Auth::login sebelum PIN valid).

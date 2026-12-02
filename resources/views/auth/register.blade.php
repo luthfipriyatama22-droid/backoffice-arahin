@@ -60,10 +60,6 @@
                 <label>Ulangi Kata Sandi</label>
                 <input type="password" name="password_confirmation" required />
             </div>
-            <div class="field">
-                <label>PIN Keamanan (6 Digit)</label>
-                <input type="text" name="pin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="6 digit angka" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" required />
-            </div>
             <button type="submit" class="btn">Buat Akun</button>
         </form>
 
