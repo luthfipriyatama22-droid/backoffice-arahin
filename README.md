@@ -31,6 +31,50 @@ Semua akun menggunakan verifikasi 2 tahap (**Surel + Kata Sandi**, lalu **PIN 6 
 | dimas@arahin.id | verifikator | `123456` |
 | bagas@arahin.id | operator | `123456` |
 
+### Login dengan Google (opsional)
+
+Halaman masuk juga menyediakan tombol **Masuk dengan Google** (OAuth 2.0 Authorization
+Code). Isi `.env` berikut agar aktif:
+
+```env
+GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=xxxx
+GOOGLE_REDIRECT_URI=
+```
+
+Daftarkan **Authorized redirect URI** di Google Cloud Console
+(*APIs & Services → Credentials → OAuth 2.0 Client ID*, tipe *Web application*):
+
+```
+http://127.0.0.1:8000/auth/google/callback
+```
+
+Surel Google yang sudah terdaftar sebagai admin akan ditautkan otomatis; surel baru
+didaftarkan sebagai **Editor Data**. Selama kredensial belum diisi, tombol tersebut
+menampilkan pesan bahwa login Google belum aktif.
+
+### Verifikasi email saat mendaftar
+
+Pendaftaran tidak langsung mengaktifkan akun: sistem mengirim **kode 6 digit** ke surel
+pendaftar (berlaku 10 menit, maks. 5 percobaan, tersedia *Kirim ulang kode*), dan akun
+baru aktif setelah kode dimasukkan di `/register/verifikasi`.
+
+Untuk mengirim lewat **Gmail**, isi `.env` (perlu App Password 16 karakter dari akun
+Google yang 2-Step Verification-nya aktif):
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_SCHEME=tls
+MAIL_USERNAME=alamatanda@gmail.com
+MAIL_PASSWORD=xxxxxxxxxxxxxxxx
+MAIL_FROM_ADDRESS="alamatanda@gmail.com"
+```
+
+Dengan `MAIL_MAILER=log` (bawaan), kode verifikasi ditulis ke `storage/logs/laravel.log`
+sehingga alur tetap bisa diuji tanpa kredensial email.
+
 ## Kesesuaian dengan ERD MK-1 (tugas MK-3)
 
 Skema, fokus CRUD, dan bukti pemenuhan setiap ketentuan tugas dijelaskan pada
@@ -54,7 +98,7 @@ Database: SQLite di `database/database.sqlite`.
 | Kalibrasi & Override | `/kalibrasi` | Profil kecepatan, pengaturan rute, uji rute A→B, override graf |
 | Usulan POI | `/moderasi` | Setujui → POI draft / tolak |
 | Laporan Rute | `/laporan` | Ubah status & tindakan, tutup laporan |
-| Akun Admin | `/akun-admin` | Tambah akun, aktif/nonaktif, reset sandi |
+| Akun Admin | `/akun-admin` | Tambah akun, aktif/nonaktif, ubah PIN, ganti sandi |
 | Audit Log | `/audit` | Jejak kronologis append-only + ekspor CSV |
 | Trayek & Pengaturan | `/pengaturan` | Trayek, versi minimum, pengumuman, saklar AI Planner |
 

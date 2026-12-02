@@ -2,16 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\KodeVerifikasiMail;
 use App\Models\User;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class AuthController extends Controller
 {
     private const MAX_PIN_ATTEMPTS = 5;
     private const PIN_TTL_MINUTES = 5;
+
+    /** Masa berlaku kode verifikasi email & batas percobaannya. */
+    private const KODE_TTL_MINUTES = 10;
+    private const MAX_KODE_ATTEMPTS = 5;
 
     // Menampilkan halaman Register
     public function showRegister()
@@ -19,7 +26,7 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    // Memproses pendaftaran akun
+    // Memproses pendaftaran akun: kirim kode verifikasi ke email, akun belum aktif
     public function register(Request $request)
     {
         $request->validate([
@@ -32,20 +39,137 @@ class AuthController extends Controller
             'pin.digits'   => 'PIN harus terdiri dari tepat 6 digit angka.',
         ]);
 
+        // Kode 6 digit yang dikirim ke surel pendaftar.
+        $kode = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
         $user = User::create([
             'name'     => $request->name,
             'surel'    => $request->surel,
             'password' => Hash::make($request->password),
             'pin'      => Hash::make($request->pin),
             'peran'    => 'editor',
-            'aktif'    => true,
+            // Aktif setelah kode verifikasi email dimasukkan.
+            'aktif'    => false,
+            'kode_verifikasi'       => Hash::make($kode),
+            'kode_kedaluwarsa_pada' => now()->addMinutes(self::KODE_TTL_MINUTES),
+            'percobaan_verifikasi'  => 0,
         ]);
 
-        Auth::login($user);
+        $terkirim = $this->kirimKodeVerifikasi($user, $kode);
 
-        $request->session()->regenerate();
+        $request->session()->put('verifikasi_surel', $user->surel);
 
-        return redirect('/dashboard');
+        return redirect()->route('verifikasi.email')->with(
+            $terkirim ? 'status' : 'error',
+            $terkirim
+                ? 'Kode verifikasi 6 digit sudah dikirim ke ' . $user->surel . '.'
+                : 'Akun dibuat, tetapi email verifikasi gagal dikirim. Periksa konfigurasi MAIL_* lalu klik "Kirim ulang kode".'
+        );
+    }
+
+    /** Halaman memasukkan kode verifikasi email. */
+    public function showVerifikasi(Request $request)
+    {
+        $user = $this->penggunaMenungguVerifikasi($request);
+
+        if (! $user) {
+            return redirect()->route('login')->withErrors([
+                'surel' => 'Tidak ada pendaftaran yang menunggu verifikasi. Silakan daftar atau masuk.',
+            ]);
+        }
+
+        return view('auth.verifikasi-email', [
+            'nama'  => $user->name,
+            'surel' => $user->surel,
+        ]);
+    }
+
+    /** Memeriksa kode verifikasi email lalu mengaktifkan akun. */
+    public function verifikasiKode(Request $request)
+    {
+        $user = $this->penggunaMenungguVerifikasi($request);
+
+        if (! $user) {
+            return redirect()->route('login')->withErrors([
+                'surel' => 'Sesi verifikasi tidak ditemukan. Silakan masuk kembali.',
+            ]);
+        }
+
+        $validated = $request->validateWithBag('verifikasi', [
+            'kode' => 'required|digits:6',
+        ], [
+            'kode.required' => 'Masukkan kode verifikasi 6 digit.',
+            'kode.digits'   => 'Kode verifikasi harus terdiri dari tepat 6 digit angka.',
+        ]);
+
+        if ($user->kode_kedaluwarsa_pada && $user->kode_kedaluwarsa_pada->isPast()) {
+            return back()->withErrors([
+                'kode' => 'Kode verifikasi sudah kedaluwarsa. Klik "Kirim ulang kode" untuk mendapat kode baru.',
+            ], 'verifikasi');
+        }
+
+        if ((int) $user->percobaan_verifikasi >= self::MAX_KODE_ATTEMPTS) {
+            return back()->withErrors([
+                'kode' => 'Terlalu banyak percobaan. Klik "Kirim ulang kode" untuk mendapat kode baru.',
+            ], 'verifikasi');
+        }
+
+        if (! Hash::check($validated['kode'], (string) $user->kode_verifikasi)) {
+            $user->increment('percobaan_verifikasi');
+            $sisa = max(0, self::MAX_KODE_ATTEMPTS - (int) $user->percobaan_verifikasi);
+
+            return back()->withErrors([
+                'kode' => "Kode verifikasi tidak sesuai. Sisa percobaan: {$sisa}x.",
+            ], 'verifikasi');
+        }
+
+        $user->update([
+            'aktif'                 => true,
+            'kode_verifikasi'       => null,
+            'kode_kedaluwarsa_pada' => null,
+            'percobaan_verifikasi'  => 0,
+        ]);
+
+        $request->session()->forget('verifikasi_surel');
+
+        AuditService::catat('verifikasi_email', 'admin_user', $user->id, null, [
+            'nama'  => $user->name,
+            'surel' => $user->surel,
+        ]);
+
+        return redirect()->route('login')->with(
+            'success',
+            'Email ' . $user->surel . ' berhasil diverifikasi. Silakan masuk dengan kata sandi dan PIN Anda.'
+        );
+    }
+
+    /** Kirim ulang kode verifikasi baru. */
+    public function kirimUlangKode(Request $request)
+    {
+        $user = $this->penggunaMenungguVerifikasi($request);
+
+        if (! $user) {
+            return redirect()->route('login')->withErrors([
+                'surel' => 'Sesi verifikasi tidak ditemukan. Silakan daftar atau masuk kembali.',
+            ]);
+        }
+
+        $kode = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        $user->update([
+            'kode_verifikasi'       => Hash::make($kode),
+            'kode_kedaluwarsa_pada' => now()->addMinutes(self::KODE_TTL_MINUTES),
+            'percobaan_verifikasi'  => 0,
+        ]);
+
+        $terkirim = $this->kirimKodeVerifikasi($user, $kode);
+
+        return back()->with(
+            $terkirim ? 'status' : 'error',
+            $terkirim
+                ? 'Kode verifikasi baru sudah dikirim ke ' . $user->surel . '.'
+                : 'Gagal mengirim email. Periksa konfigurasi MAIL_* pada .env.'
+        );
     }
 
     // Menampilkan halaman Login (serta jendela verifikasi PIN bila tahap 1 sudah lolos)
@@ -77,7 +201,24 @@ class AuthController extends Controller
 
         $user = User::where('surel', $credentials['surel'])->first();
 
-        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+        // Akun hasil pendaftaran yang belum memasukkan kode verifikasi email.
+        if ($user && $user->butuhVerifikasiEmail()) {
+            $request->session()->put('verifikasi_surel', $user->surel);
+
+            return redirect()->route('verifikasi.email')->with(
+                'status',
+                'Akun belum diverifikasi. Masukkan kode 6 digit yang dikirim ke ' . $user->surel . '.'
+            );
+        }
+
+        // Akun yang dibuat lewat Google tidak punya kata sandi lokal.
+        if ($user && blank($user->password)) {
+            return back()->withErrors([
+                'surel' => 'Akun ini terdaftar lewat Google. Gunakan tombol "Masuk dengan Google".',
+            ])->onlyInput('surel');
+        }
+
+        if (! $user || ! Hash::check($credentials['password'], (string) $user->password)) {
             return back()->withErrors([
                 'surel' => 'Surel atau kata sandi tidak sesuai.',
             ])->onlyInput('surel');
@@ -199,5 +340,46 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/login');
+    }
+
+    /** Akun yang sedang menunggu verifikasi email pada sesi ini. */
+    private function penggunaMenungguVerifikasi(Request $request): ?User
+    {
+        $surel = (string) $request->session()->get('verifikasi_surel', '');
+
+        if ($surel === '') {
+            return null;
+        }
+
+        $user = User::where('surel', $surel)->first();
+
+        if (! $user || ! $user->butuhVerifikasiEmail()) {
+            $request->session()->forget('verifikasi_surel');
+
+            return null;
+        }
+
+        return $user;
+    }
+
+    /** Kirim email berisi kode verifikasi. Mengembalikan false bila pengiriman gagal. */
+    private function kirimKodeVerifikasi(User $user, string $kode): bool
+    {
+        try {
+            Mail::to($user->surel)->send(new KodeVerifikasiMail(
+                $kode,
+                $user->name,
+                self::KODE_TTL_MINUTES
+            ));
+
+            return true;
+        } catch (\Throwable $e) {
+            Log::warning('Gagal mengirim kode verifikasi email', [
+                'surel' => $user->surel,
+                'pesan' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
     }
 }

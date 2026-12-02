@@ -36,7 +36,7 @@
     <div class="card">
         <div class="brand"><b>ARAHIN</b><span class="dot"></span></div>
         <h1>Daftar Akun</h1>
-        <p class="sub">Akun baru otomatis mendapat peran <strong>Editor Data</strong>.</p>
+        <p class="sub">Akun baru mendapat peran <strong>Editor Data</strong>. Kode verifikasi 6 digit akan dikirim ke email Anda untuk mengaktifkan akun.</p>
 
         @if ($errors->any())
             <div class="err">{{ $errors->first() }}</div>

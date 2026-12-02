@@ -201,15 +201,48 @@ Dipilih karena keduanya **berelasi langsung** (`poi.kategori_id` → `kategori.i
 
 ## 5. Autentikasi dan hak akses
 
-- Login: `POST /login` → `Auth::attempt(['surel' => ..., 'password' => ...])`.
+Ada **tiga jalur masuk**:
+
+**1. Surel + kata sandi + PIN 2FA** (`POST /login` → `POST /login/pin`)
+
+- Tahap 1 memeriksa surel & kata sandi (`Hash::check`). Akun nonaktif dan akun yang
+  belum verifikasi email ditolak dengan pesan masing-masing.
+- Tahap 2 menampilkan jendela **PIN 6 digit**; login baru selesai setelah PIN cocok
+  (`Auth::login()` + `regenerate()`). Salah PIN maksimal 5 kali, PIN kedaluwarsa 5 menit.
+
+**2. Masuk dengan Google** (`GET /auth/google` → `/auth/google/callback`)
+
+- OAuth 2.0 Authorization Code memakai HTTP client Laravel (tanpa paket tambahan).
+- Surel Google yang sudah terdaftar ditautkan ke akun admin (`google_id` disimpan);
+  surel baru didaftarkan otomatis sebagai **Editor Data**.
+- Kredensial diisi di `.env` (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+  `GOOGLE_REDIRECT_URI`). Bila belum diisi, tombol memberi pesan bahwa login Google
+  belum aktif — aplikasi tetap berjalan normal.
+
+**3. Pendaftaran mandiri dengan verifikasi email** (`POST /register`)
+
+- Akun dibuat dengan status **belum aktif** + kode 6 digit (hash) berlaku 10 menit.
+- Kode dikirim lewat email (Gmail SMTP atau `MAIL_MAILER=log` saat uji lokal).
+- Halaman `/register/verifikasi` menerima kode: maks. 5 percobaan, ada *Kirim ulang kode*.
+- Setelah kode benar → `aktif = true`, kode dihapus, lalu pengguna masuk lewat jalur 1.
+
+Poin lain:
+
 - Logout: `POST /logout` → `Auth::logout()` + `session()->invalidate()`.
-- Password disimpan dengan `Hash::make()` (cast `hashed`), bukan teks biasa.
+- Kata sandi dan PIN disimpan dengan `Hash::make()` (cast `hashed`), bukan teks biasa.
 - Semua route dasbor berada di dalam `Route::middleware('auth')->group(...)`; membuka
   URL langsung tanpa login akan dialihkan ke `/login`.
 - RBAC per peran (superadmin / editor / verifikator / operator) ditegakkan **di server**
   (`abort_unless` pada `Controller::izinkan`), bukan hanya menyembunyikan tombol.
 
-**Akun demo:** `raka@arahin.id` — kata sandi `password`.
+**Akun demo:** `raka@arahin.id` — kata sandi `password` — PIN `123456`.
+
+| Surel | Peran | PIN 2FA |
+|---|---|---|
+| raka@arahin.id | superadmin | `123456` |
+| nadia@arahin.id | editor | `123456` |
+| dimas@arahin.id | verifikator | `123456` |
+| bagas@arahin.id | operator | `123456` |
 
 ---
 
@@ -244,7 +277,12 @@ lengkapnya beserta alasannya.
 
 | Tabel | Kolom | Jenis | Alasan |
 |---|---|---|---|
-| `admin_user` | `password` | teknis | Hash kata sandi untuk login |
+| `admin_user` | `password` | teknis | Hash kata sandi untuk login (nullable karena akun Google tidak punya sandi lokal) |
+| `admin_user` | `pin` | teknis | Hash PIN 6 digit — faktor kedua (2FA) saat login, diubah di layar Akun Admin |
+| `admin_user` | `google_id` | teknis | ID akun Google (`sub`) untuk login OAuth |
+| `admin_user` | `kode_verifikasi` | teknis | Hash kode 6 digit verifikasi email saat pendaftaran |
+| `admin_user` | `kode_kedaluwarsa_pada` | teknis | Batas waktu kode verifikasi (10 menit) |
+| `admin_user` | `percobaan_verifikasi` | teknis | Penghitung percobaan memasukkan kode (maks. 5) |
 | `admin_user` | `remember_token` | teknis | Fitur "ingat saya" bawaan Laravel |
 | `admin_user` | `created_at`, `updated_at` | teknis | Standar Eloquent |
 | `admin_user` | `aktif` | domain | Menonaktifkan akun tanpa menghapus jejak audit |
@@ -326,7 +364,14 @@ sehingga dapat dipindahkan tanpa perubahan kode.
 
 | Skenario | Hasil |
 |---|---|
-| Login dengan `raka@arahin.id` / `password` | ✅ masuk ke `/dashboard` |
+| Login dengan `raka@arahin.id` / `password` | ✅ lanjut ke jendela PIN 2FA |
+| PIN benar (`123456`) | ✅ masuk ke `/dashboard` |
+| Pendaftaran akun baru | ✅ akun dibuat **belum aktif**, kode 6 digit terkirim ke log/email |
+| Kode verifikasi salah | ✅ ditolak: *"Kode verifikasi tidak sesuai. Sisa percobaan: 4x."* |
+| Kode verifikasi benar | ✅ akun aktif, kode dihapus, diarahkan ke halaman masuk |
+| Login setelah verifikasi (sandi + PIN) | ✅ masuk ke `/dashboard` |
+| Tombol **Masuk dengan Google** tanpa kredensial | ✅ kembali ke login dengan pesan "Login Google belum aktif" |
+| Tombol aksi Akun Admin | ✅ satu baris rapi: Nonaktifkan · Ubah PIN · **Ganti Sandi** |
 | Halaman dasbor tanpa login | ✅ dialihkan ke `/login` |
 | Tambah kategori + pilih warna dari palet | ✅ tersimpan (`#8C682B`), muncul di kartu |
 | Ubah kategori (nama + warna) | ✅ tersimpan |
@@ -345,19 +390,22 @@ sehingga dapat dipindahkan tanpa perubahan kode.
 
 ```
 app/
-  Http/Controllers/   Auth, Dashboard, Poi, PoiFoto, Kategori, Rilis, AreaOffline,
+  Http/Controllers/   Auth, Google, Dashboard, Poi, PoiFoto, Kategori, Rilis, AreaOffline,
                       Kalibrasi, UsulanPoi, LaporanRute, AdminUser, AuditLog, Pengaturan
+  Mail/KodeVerifikasiMail.php   Email kode verifikasi pendaftaran
   Models/             User(admin_user), Kategori, Poi, PoiFoto, Rilis, AreaOffline,
                       Pengaturan, OverrideEdge, UsulanPoi, LaporanRute, AuditLog, Trayek
   Services/AuditService.php     Pencatat audit log
   Support/Peran.php             Peta hak akses (RBAC)
   Support/Geo.php               BBox & haversine
 database/
-  migrations/         Skema sesuai ERD MK-1
+  migrations/         Skema sesuai ERD MK-1 + kolom teknis (PIN, Google, verifikasi)
   seeders/ArahinSeeder.php      Data contoh (12 kategori, 14 POI, dst.)
 resources/views/
   arahin/*.blade.php            Layar dasbor
-  auth/login.blade.php          Halaman masuk
+  auth/login.blade.php          Halaman masuk (sandi + tombol Google + modal PIN)
+  auth/verifikasi-email.blade.php   Halaman input kode verifikasi email
+  emails/kode-verifikasi.blade.php  Template email kode verifikasi
 routes/web.php                  Seluruh route + middleware auth
 docs/LAPORAN-TUGAS-MK3.md       Dokumen ini
 ```

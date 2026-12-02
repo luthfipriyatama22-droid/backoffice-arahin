@@ -35,6 +35,20 @@
         .foot { text-align: center; margin-top: 18px; font-size: 12px; color: var(--ink-2); }
         .foot a { color: var(--forest-green); font-weight: 700; text-decoration: none; }
 
+        /* Tombol Masuk dengan Google */
+        .divider { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px 0; color: var(--ink-2); font-size: 11.5px; font-weight: 600; }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(216, 203, 181, 0.9); }
+        .btn-google {
+            display: flex; align-items: center; justify-content: center; gap: 9px;
+            width: 100%; height: 46px; border-radius: 13px;
+            border: 1px solid var(--earth-beige); background: #FAFAF7; color: var(--ink-1);
+            font-weight: 600; font-size: 13.5px; text-decoration: none;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .btn-google:hover { background: var(--soft-cream); border-color: #C8B79B; }
+        .flash { padding: 10px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 600; margin-bottom: 14px; }
+        .flash-ok { background: var(--sage); border: 1px solid #C9D6BC; color: #294936; }
+
         /* Jendela Modal Verifikasi PIN 6 Digit (2FA) */
         .pin-backdrop {
             position: fixed; inset: 0; z-index: 50;
@@ -116,6 +130,14 @@
             <div class="err">{{ $errors->first() }}</div>
         @endif
 
+        @if (session('success'))
+            <div class="flash flash-ok">{{ session('success') }}</div>
+        @endif
+
+        @if (session('status'))
+            <div class="flash flash-ok">{{ session('status') }}</div>
+        @endif
+
         <form method="POST" action="{{ route('login') }}">
             @csrf
             <div class="field">
@@ -128,6 +150,18 @@
             </div>
             <button type="submit" class="btn">Masuk ke Konsol</button>
         </form>
+
+        <div class="divider"><span>atau</span></div>
+
+        <a href="{{ route('auth.google') }}" class="btn-google">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.9z"/>
+                <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+                <path fill="#4CAF50" d="M24 44c5.5 0 10.4-2.1 14.1-5.5l-6.5-5.5C29.6 34.6 26.9 36 24 36c-5.3 0-9.7-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+                <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.2 4.2-4.1 5.6l6.5 5.5C40.9 36.5 44 30.9 44 24c0-1.3-.1-2.7-.4-3.9z"/>
+            </svg>
+            <span>Masuk dengan Google</span>
+        </a>
 
         <div class="foot">Belum punya akun? <a href="{{ route('register') }}">Daftar</a></div>
     </div>

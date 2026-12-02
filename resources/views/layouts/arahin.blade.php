@@ -217,6 +217,34 @@
         summary.btn-summary { list-style: none; cursor: pointer; }
         summary.btn-summary::-webkit-details-marker { display: none; }
 
+        /* Toolbar aksi pada tabel Akun Admin (susunan rapi: satu baris tombol + panel form) */
+        .aksi-admin { display: inline-flex; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-end; gap: 8px; }
+        .aksi-admin form { margin: 0; }
+        .aksi-btn {
+            height: 30px; padding: 0 12px; border-radius: 9px;
+            font-size: 11.5px; font-weight: 600; line-height: 1;
+            display: inline-flex; align-items: center; justify-content: center;
+            white-space: nowrap; cursor: pointer; border: 1px solid transparent;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .aksi-btn-netral { background: #F5F4EE; border-color: rgba(216, 203, 181, 0.75); color: #202420; }
+        .aksi-btn-netral:hover { background: #EFECE4; }
+        .aksi-btn-hijau { background: #E5EBDD; border-color: rgba(63, 107, 79, 0.28); color: #294936; }
+        .aksi-btn-hijau:hover { background: #DCE7D1; }
+        .aksi-btn-kuning { background: rgba(198, 154, 85, 0.16); border-color: rgba(198, 154, 85, 0.42); color: #8C682B; }
+        .aksi-btn-kuning:hover { background: rgba(198, 154, 85, 0.26); }
+        .aksi-menu { display: inline-block; }
+        .aksi-menu > summary { list-style: none; }
+        .aksi-menu > summary::-webkit-details-marker { display: none; }
+        .aksi-panel {
+            display: flex; gap: 6px; justify-content: flex-end; margin: 6px 0 0 auto; padding: 7px;
+            width: max-content;
+            border-radius: 12px; background: #FAFAF7; border: 1px solid rgba(216, 203, 181, 0.75);
+            box-shadow: 0 12px 26px -14px rgba(32, 36, 32, 0.45);
+        }
+        .aksi-panel .field-input { height: 30px; width: 124px; font-size: 12px; }
+        .aksi-panel .aksi-btn { height: 30px; }
+
         @media (max-width: 1180px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .split-2, .split-even { grid-template-columns: 1fr; } }
         @media (max-width: 880px) {
             .sidebar { position: fixed; left: -300px; transition: left 0.22s ease; background: rgba(250, 250, 247, 0.97); }

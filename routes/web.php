@@ -5,6 +5,7 @@ use App\Http\Controllers\AreaOfflineController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\KalibrasiController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\LaporanRuteController;
@@ -21,6 +22,16 @@ Route::get('/', fn () => redirect('/dashboard'));
 // Autentikasi
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
+
+// Verifikasi email setelah pendaftaran (kode 6 digit)
+Route::get('/register/verifikasi', [AuthController::class, 'showVerifikasi'])->name('verifikasi.email');
+Route::post('/register/verifikasi', [AuthController::class, 'verifikasiKode'])->name('verifikasi.email.proses');
+Route::post('/register/verifikasi/kirim-ulang', [AuthController::class, 'kirimUlangKode'])->name('verifikasi.email.kirimulang');
+
+// Login dengan akun Google (OAuth 2.0)
+Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/login/pin', [AuthController::class, 'verifyPin'])->name('login.pin');

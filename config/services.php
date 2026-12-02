@@ -35,4 +35,19 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Google OAuth (login "Masuk dengan Google")
+    |--------------------------------------------------------------------------
+    | Isi GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET dari Google Cloud Console
+    | (APIs & Services > Credentials > OAuth 2.0 Client ID, tipe Web).
+    | Redirect URI harus sama persis dengan GOOGLE_REDIRECT_URI di bawah.
+    */
+    'google' => [
+        'client_id'     => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        // Kosongkan untuk memakai URL aplikasi saat ini (route auth.google.callback).
+        'redirect'      => env('GOOGLE_REDIRECT_URI'),
+    ],
+
 ];

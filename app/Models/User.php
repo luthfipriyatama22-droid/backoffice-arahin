@@ -30,6 +30,10 @@ class User extends Authenticatable
         'surel',
         'password',
         'pin',
+        'google_id',
+        'kode_verifikasi',
+        'kode_kedaluwarsa_pada',
+        'percobaan_verifikasi',
         'peran',
         'aktif',
     ];
@@ -42,6 +46,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'pin',
+        'kode_verifikasi',
         'remember_token',
     ];
 
@@ -54,6 +59,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'kode_kedaluwarsa_pada' => 'datetime',
             'password' => 'hashed',
             'pin' => 'hashed',
         ];
@@ -63,6 +69,18 @@ class User extends Authenticatable
     public function hasPin(): bool
     {
         return filled($this->pin);
+    }
+
+    /** Akun hasil pendaftaran yang belum memasukkan kode verifikasi email. */
+    public function butuhVerifikasiEmail(): bool
+    {
+        return filled($this->kode_verifikasi);
+    }
+
+    /** Akun yang masuk lewat Google (tidak punya kata sandi lokal). */
+    public function lewatGoogle(): bool
+    {
+        return filled($this->google_id);
     }
 
     /** Surel dipakai Laravel untuk fitur reset kata sandi. */
