@@ -382,7 +382,16 @@
         if (jenis === 'poi') { openPoiDrawer(null); return; }
         if (jenis === 'rilis') { openReleaseModal(); return; }
         if (jenis === 'kategori') { window.location = @json(route('kategori.index')); return; }
-        if (jenis === 'akun') { window.location = @json(route('admin.index')); return; }
+        if (jenis === 'akun') {
+            const formAdmin = document.getElementById('formTambahAdmin');
+            if (formAdmin) {
+                formAdmin.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                document.getElementById('inputNamaAdmin')?.focus();
+                return;
+            }
+            window.location = @json(route('admin.index'));
+            return;
+        }
         if (jenis === 'ekspor') { window.location = @json(route('audit.ekspor')); return; }
         if (jenis === 'offline') { window.location = @json(route('offline.index')); return; }
         if (jenis === 'override') { window.location = @json(route('kalibrasi.index')); return; }

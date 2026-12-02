@@ -19,16 +19,17 @@ php artisan serve
 
 Buka `http://127.0.0.1:8000` → diarahkan ke halaman masuk.
 
-## Akun demo (kata sandi: `password`)
+## Akun demo (kata sandi: `password`, PIN 2FA: `123456`)
 
 Akun demo utama: **`raka@arahin.id`**. Tiga akun lain hanya untuk mendemokan RBAC.
+Semua akun menggunakan verifikasi 2 tahap (**Surel + Kata Sandi**, lalu **PIN 6 digit**).
 
-| Surel | Peran |
-|---|---|
-| raka@arahin.id | superadmin |
-| nadia@arahin.id | editor |
-| dimas@arahin.id | verifikator |
-| bagas@arahin.id | operator |
+| Surel | Peran | PIN 2FA |
+|---|---|---|
+| raka@arahin.id | superadmin | `123456` |
+| nadia@arahin.id | editor | `123456` |
+| dimas@arahin.id | verifikator | `123456` |
+| bagas@arahin.id | operator | `123456` |
 
 ## Kesesuaian dengan ERD MK-1 (tugas MK-3)
 

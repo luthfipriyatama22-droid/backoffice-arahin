@@ -29,6 +29,7 @@ class User extends Authenticatable
         'name',
         'surel',
         'password',
+        'pin',
         'peran',
         'aktif',
     ];
@@ -40,6 +41,7 @@ class User extends Authenticatable
      */
     protected $hidden = [
         'password',
+        'pin',
         'remember_token',
     ];
 
@@ -53,7 +55,14 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'pin' => 'hashed',
         ];
+    }
+
+    /** Apakah akun sudah memiliki PIN 2FA. */
+    public function hasPin(): bool
+    {
+        return filled($this->pin);
     }
 
     /** Surel dipakai Laravel untuk fitur reset kata sandi. */

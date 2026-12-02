@@ -18,7 +18,7 @@ class AdminUserController extends Controller
         ]);
     }
 
-    /** Tambah akun admin. */
+    /** Tambah akun admin beserta PIN 6 digit (2FA). */
     public function store(Request $request)
     {
         $this->izinkan('crudAdmin');
@@ -28,13 +28,21 @@ class AdminUserController extends Controller
             'surel'    => 'required|email|unique:admin_user,surel',
             'peran'    => 'required|in:' . implode(',', Peran::semua()),
             'password' => 'required|string|min:6',
+            'pin'      => 'required|digits:6',
+        ], [
+            'pin.required' => 'PIN 6 digit wajib diisi.',
+            'pin.digits'   => 'PIN harus terdiri dari tepat 6 digit angka.',
         ]);
 
         $user = User::create($data + ['aktif' => true]);
 
-        AuditService::catat('create', 'admin_user', $user->id, null, ['nama' => $user->name, 'peran' => $user->peran]);
+        AuditService::catat('create', 'admin_user', $user->id, null, [
+            'nama'    => $user->name,
+            'peran'   => $user->peran,
+            'pin_2fa' => 'aktif',
+        ]);
 
-        return back()->with('success', "Akun \"{$user->name}\" ({$user->peran}) ditambahkan.");
+        return back()->with('success', "Akun \"{$user->name}\" ({$user->peran}) ditambahkan beserta PIN 2FA.");
     }
 
     /** Aktif / nonaktifkan akun (akun tidak dihapus agar jejak audit utuh). */
@@ -70,5 +78,24 @@ class AdminUserController extends Controller
         AuditService::catat('update', 'admin_user', $user->id, null, ['aksi' => 'reset_sandi']);
 
         return back()->with('success', "Kata sandi akun {$user->name} direset.");
+    }
+
+    /** Ubah PIN 6 digit (2FA) akun admin. */
+    public function updatePin(Request $request, User $user)
+    {
+        $this->izinkan('crudAdmin');
+
+        $data = $request->validate([
+            'pin' => 'required|digits:6',
+        ], [
+            'pin.required' => 'PIN baru wajib diisi.',
+            'pin.digits'   => 'PIN harus terdiri dari tepat 6 digit angka.',
+        ]);
+
+        $user->update(['pin' => Hash::make($data['pin'])]);
+
+        AuditService::catat('update', 'admin_user', $user->id, null, ['aksi' => 'ubah_pin']);
+
+        return back()->with('success', "PIN 2FA akun {$user->name} berhasil diubah.");
     }
 }

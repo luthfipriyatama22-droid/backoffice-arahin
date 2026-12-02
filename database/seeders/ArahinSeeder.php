@@ -49,7 +49,13 @@ class ArahinSeeder extends Seeder
         foreach ($data as $u) {
             User::updateOrCreate(
                 ['surel' => $u['surel']],
-                ['name' => $u['name'], 'peran' => $u['peran'], 'password' => 'password', 'aktif' => true]
+                [
+                    'name' => $u['name'],
+                    'peran' => $u['peran'],
+                    'password' => 'password',
+                    'pin' => '123456',
+                    'aktif' => true,
+                ]
             );
         }
     }

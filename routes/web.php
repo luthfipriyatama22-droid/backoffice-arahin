@@ -23,6 +23,8 @@ Route::get('/register', [AuthController::class, 'showRegister'])->name('register
 Route::post('/register', [AuthController::class, 'register']);
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login/pin', [AuthController::class, 'verifyPin'])->name('login.pin');
+Route::post('/login/pin/batal', [AuthController::class, 'cancelPin'])->name('login.pin.cancel');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // Dasbor & CRUD (hanya untuk admin yang sudah masuk)
@@ -85,6 +87,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/akun-admin', [AdminUserController::class, 'store'])->name('admin.store');
     Route::post('/akun-admin/{user}/toggle', [AdminUserController::class, 'toggle'])->name('admin.toggle');
     Route::post('/akun-admin/{user}/reset', [AdminUserController::class, 'reset'])->name('admin.reset');
+    Route::post('/akun-admin/{user}/pin', [AdminUserController::class, 'updatePin'])->name('admin.pin');
 
     // Audit log (P1)
     Route::get('/audit', [AuditLogController::class, 'index'])->name('audit.index');
