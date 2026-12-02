@@ -102,14 +102,20 @@ Buka <http://127.0.0.1:8000/login> → klik **Masuk dengan Google** → pilih ak
 
 | Pesan / gejala | Penyebab | Solusi |
 |---|---|---|
+| Google: **Error 401: invalid_client — "Klien OAuth tidak ditemukan"** | `GOOGLE_CLIENT_ID` masih bernilai contoh (`xxxx.apps.googleusercontent.com`) atau salah tempel | Jalankan `php artisan google:cek`. Nilai harus berakhiran `.apps.googleusercontent.com` dan diawali angka, mis. `123456789-abc123.apps.googleusercontent.com`. Lalu `php artisan config:clear` |
 | *"Login Google belum aktif. Isi GOOGLE_CLIENT_ID…"* | `.env` masih kosong | Isi kredensial lalu `php artisan config:clear` |
 | Halaman Google: **Error 400: redirect_uri_mismatch** | URI di Console ≠ yang dikirim aplikasi | Daftarkan **persis**: `http://127.0.0.1:8000/auth/google/callback` **dan** `http://localhost:8000/auth/google/callback`. Perhatikan `http` vs `https`, `127.0.0.1` vs `localhost`, dan port `8000` |
 | Google: **Access blocked / app not verified** | Email Anda belum jadi *test user* | OAuth consent screen → Test users → tambahkan email tersebut |
+| Google: **Access blocked — admin policy** (akun sekolah/kantor) | Admin Google Workspace melarang aplikasi pihak ketiga | Pakai akun **@gmail.com** pribadi sebagai test user, atau minta admin domain mengizinkan |
 | Google: **Error 403: access_denied** | Sama seperti di atas, atau consent screen belum diisi | Lengkapi consent screen + tambahkan test user |
 | Kembali ke login: *"Sesi login Google tidak valid"* | Halaman login dibuka terlalu lama (state kedaluwarsa) atau cookie sesi hilang | Ulangi klik tombolnya dari awal |
 | *"Gagal memverifikasi akun Google"* | Server tidak bisa menghubungi Google (offline/proxy) | Pastikan internet aktif, coba lagi |
 | Masuk tapi langsung ditolak | Akun `admin_user` berstatus nonaktif | Aktifkan di layar **Akun Admin** |
 | Port berbeda (mis. 8080) | URI tidak cocok | Sesuaikan `APP_URL` dan daftarkan URI dengan port tersebut |
+
+> **Jebakan paling sering:** menempel contoh `xxxx.apps.googleusercontent.com` dari dokumentasi,
+> bukan Client ID asli. Aplikasi sekarang menolak nilai contoh itu dan menampilkan pesan jelas
+> (tidak lagi melempar ke halaman error Google).
 
 ### Cek cepat tanpa membuka browser
 

@@ -28,11 +28,35 @@ class GoogleAuthController extends Controller
     private const TOKEN_URL = 'https://oauth2.googleapis.com/token';
     private const USERINFO_URL = 'https://openidconnect.googleapis.com/v1/userinfo';
 
-    /** Apakah kredensial Google sudah diisi. */
+    /** Apakah kredensial Google sudah diisi dengan benar (bukan contoh). */
     public static function terkonfigurasi(): bool
     {
-        return filled(config('services.google.client_id'))
-            && filled(config('services.google.client_secret'));
+        return self::masalahKonfigurasi() === null;
+    }
+
+    /**
+     * Mengembalikan pesan masalah konfigurasi, atau null bila sudah benar.
+     * Mencegah nilai contoh (mis. "xxxx.apps.googleusercontent.com") dikirim ke
+     * Google yang berujung halaman "Error 401: invalid_client".
+     */
+    public static function masalahKonfigurasi(): ?string
+    {
+        $id = trim((string) config('services.google.client_id'));
+        $secret = trim((string) config('services.google.client_secret'));
+
+        if ($id === '' || $secret === '') {
+            return 'GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET masih kosong di .env.';
+        }
+
+        if (! preg_match('/^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/i', $id)) {
+            return 'GOOGLE_CLIENT_ID belum benar (sekarang: "' . $id . '"). Tempel Client ID asli dari Google Cloud Console.';
+        }
+
+        if (strlen($secret) < 20) {
+            return 'GOOGLE_CLIENT_SECRET terlalu pendek (masih contoh). Tempel Client secret asli, biasanya berawalan GOCSPX-.';
+        }
+
+        return null;
     }
 
     /** Langkah 1: arahkan pengguna ke halaman izin Google. */
@@ -40,8 +64,8 @@ class GoogleAuthController extends Controller
     {
         if (! self::terkonfigurasi()) {
             return redirect()->route('login')->withErrors([
-                'surel' => 'Login Google belum aktif. Isi GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET di .env, '
-                    . 'lalu jalankan "php artisan config:clear". Panduan: docs/SETUP-GOOGLE-LOGIN.md',
+                'surel' => 'Login Google belum bisa dipakai. ' . self::masalahKonfigurasi()
+                    . ' Panduan lengkap: docs/SETUP-GOOGLE-LOGIN.md — cek cepat: php artisan google:cek',
             ]);
         }
 
