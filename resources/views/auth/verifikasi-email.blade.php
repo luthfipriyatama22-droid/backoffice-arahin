@@ -21,7 +21,7 @@
         .card { width: 100%; max-width: 470px; border-radius: 26px; padding: 28px; background: rgba(250,250,247,0.92); backdrop-filter: blur(32px) saturate(175%); border: 1px solid rgba(255,255,255,0.88); box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.96), 0 22px 48px -12px rgba(32,36,32,0.14); }
         .brand { display: flex; align-items: center; gap: 8px; }
         .brand b { font-size: 21px; font-weight: 700; letter-spacing: -0.04em; }
-        .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--forest-green); }
+        .brand img { width: 24px; height: 24px; object-fit: contain; display: block; border-radius: 7px; }
         h1 { font-size: 23px; font-weight: 700; margin: 20px 0 4px 0; }
         p.sub { font-size: 13px; color: var(--ink-2); margin: 0 0 16px 0; line-height: 1.55; }
         .mail-chip { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 14px; background: var(--soft-cream); border: 1px solid rgba(216,203,181,0.55); margin-bottom: 18px; }
@@ -46,7 +46,7 @@
 </head>
 <body>
     <div class="card">
-        <div class="brand"><b>ARAHIN</b><span class="dot"></span></div>
+        <div class="brand"><b>ARAHIN</b><img src="{{ asset('img/logo-arahin.png') }}" alt="Logo ARAHIN"></div>
         <h1>Verifikasi Email</h1>
         <p class="sub">Kami mengirim kode 6 digit ke email pendaftaran Anda. Masukkan kode tersebut untuk mengaktifkan akun.</p>
 

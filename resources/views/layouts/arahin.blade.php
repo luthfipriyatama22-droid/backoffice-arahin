@@ -83,6 +83,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>ARAHIN — Dasbor Admin CRUD & Manajemen Rilis Dataset</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -140,7 +141,7 @@
         .topbar { position: sticky; top: 0; z-index: 25; padding: 12px 24px; border-bottom: 1px solid rgba(216, 203, 181, 0.48); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
         .content-container { width: 100%; max-width: 1480px; margin: 0 auto; padding: 22px 24px 48px 24px; display: flex; flex-direction: column; gap: 20px; }
 
-        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
         .split-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
         .split-even { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
         .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; align-items: start; }
@@ -264,7 +265,7 @@
             <div style="padding:4px 8px; display:flex; align-items:center; justify-content:space-between;">
                 <div style="display:flex; align-items:center; gap:8px;">
                     <span style="font-size:21px; font-weight:700; letter-spacing:-0.04em; color:#202420;">ARAHIN</span>
-                    <span style="width:7px; height:7px; border-radius:50%; background:#3F6B4F;"></span>
+                    <img src="{{ asset('img/logo-arahin.png') }}" alt="Logo ARAHIN" width="26" height="26" style="width:26px; height:26px; object-fit:contain; display:block; border-radius:7px;">
                 </div>
                 <span style="padding:3px 8px; border-radius:8px; background:#E5EBDD; color:#3F6B4F; font-size:10px; font-weight:700; letter-spacing:0.04em;">DASBOR</span>
             </div>
@@ -336,11 +337,6 @@
             </div>
 
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-                <a href="{{ route('rilis.index') }}" class="arahin-sub tabular" style="height:38px; padding:0 12px; border-radius:12px; display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600;">
-                    <span style="width:8px; height:8px; border-radius:50%; background:#3F6B4F;"></span>
-                    <span>{{ $rilisAktif ? 'Rilis v' . $rilisAktif->versi . ' Aktif' : 'Belum Ada Rilis Aktif' }}</span>
-                </a>
-
                 <div class="arahin-sub" style="height:38px; padding:0 12px; border-radius:12px; display:inline-flex; align-items:center; gap:8px; font-size:12px;">
                     <span style="color:#737A73; font-weight:500;">Peran:</span>
                     <strong style="color:#3F6B4F;">{{ $user->labelPeran() }}</strong>

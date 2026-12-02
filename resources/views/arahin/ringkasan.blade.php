@@ -29,14 +29,6 @@
         </div>
     </div>
 
-    <div class="arahin-glass-forest" style="padding:18px; border-radius:20px;">
-        <div style="font-size:12px; font-weight:600; color:#E5EBDD;">Rilis Dataset Aktif</div>
-        <div class="tabular" style="display:flex; align-items:baseline; justify-content:space-between; margin-top:10px;">
-            <span style="font-size:28px; font-weight:700;">{{ $aktifRilis ? 'v' . $aktifVersi : '—' }}</span>
-            <span style="font-size:12px; color:#E5EBDD;">{{ $aktifRilis ? number_format($aktifRilis->ukuran_byte / 1048576, 1, ',', '.') . ' MB · Offline' : 'Belum ada' }}</span>
-        </div>
-    </div>
-
     <div class="arahin-card" style="padding:18px; border-radius:20px;">
         <div style="font-size:12px; font-weight:600; color:#737A73;">Laporan Rute Salah Terbuka</div>
         <div class="tabular" style="display:flex; align-items:baseline; justify-content:space-between; margin-top:10px;">
