@@ -83,7 +83,7 @@ class KategoriController extends Controller
         $jumlahPoi = Poi::where('kategori_id', $kategori->id)->count();
 
         if ($jumlahPoi > 0) {
-            return back()->with('error', 'Kategori "' . $nama . '" tidak bisa dihapus: masih dipakai oleh ' . $jumlahPoi . ' POI. Pindahkan POI ke kategori lain terlebih dahulu.');
+            return back()->with('error', 'Kategori "' . $nama . '" tidak bisa dihapus: masih dipakai oleh ' . $jumlahPoi . ' POI (termasuk POI yang dihapus lembut). Pindahkan POI itu ke kategori lain terlebih dahulu.');
         }
 
         $kategori->delete();

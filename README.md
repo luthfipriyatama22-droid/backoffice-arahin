@@ -84,8 +84,56 @@ MAIL_PASSWORD=xxxxxxxxxxxxxxxx
 MAIL_FROM_ADDRESS="alamatanda@gmail.com"
 ```
 
-Dengan `MAIL_MAILER=log` (bawaan), kode verifikasi ditulis ke `storage/logs/laravel.log`
-sehingga alur tetap bisa diuji tanpa kredensial email.
+Dengan `MAIL_MAILER=log` (bawaan), kode verifikasi **tidak dikirim ke Gmail** — isi email
+hanya ditulis ke `storage/logs/laravel.log`. Ambil kodenya dengan:
+
+```bash
+php artisan kode:verifikasi                    # kode terakhir (siapa pun)
+php artisan kode:verifikasi nama@gmail.com     # kode terakhir untuk surel tertentu
+```
+
+> Jadi bila pendaftar tidak menerima email, itu bukan bug: penyebab paling umum adalah
+> `MAIL_MAILER` masih `log`. Blok SMTP Gmail sudah disiapkan (dikomentari) di `.env`;
+> hapus tanda `#`-nya, isi App Password, lalu `php artisan config:clear`.
+
+Agar pengiriman sungguhan berhasil, urutannya wajib begini:
+
+1. Aktifkan **2-Step Verification** pada akun Google pengirim.
+2. Buat **App Password** 16 huruf di <https://myaccount.google.com/apppasswords>
+   (jangan pakai kata sandi Gmail biasa — akan ditolak).
+3. Isi `MAIL_USERNAME` dan `MAIL_PASSWORD` (App Password) di `.env`, aktifkan `MAIL_MAILER=smtp`.
+4. `php artisan config:clear`, lalu uji daftar akun baru dari `/register`.
+
+## Perubahan data & database SQLite
+
+Seluruh aksi tulis dasbor (tambah/ubah/hapus POI, kategori, akun, rilis, laporan, dst.)
+**langsung mengubah berkas `database/database.sqlite`** — tidak ada penyimpanan terpisah.
+
+Cara membuktikannya sendiri:
+
+```bash
+# Ringkas jumlah baris tiap tabel
+php artisan db:show
+php artisan db:table kategori      # isi tabel kategori
+
+# Baca langsung berkasnya (contoh: ubah nama kategori di dasbor, lalu)
+php -r "$p=new PDO('sqlite:database/database.sqlite');
+  foreach ($p->query('SELECT id,nama,warna FROM kategori ORDER BY id DESC LIMIT 5') as $r) print_r($r);"
+```
+
+Atau buka berkas `database/database.sqlite` dengan **DB Browser for SQLite** / ekstensi
+SQLite di VS Code, lalu bandingkan sebelum–sesudah mengubah data di dasbor.
+
+Beberapa perilaku sengaja dirancang seperti ini:
+
+| Aksi di dasbor | Yang terjadi di database |
+|---|---|
+| Tambah/ubah kategori | baris `kategori` bertambah / nilainya berubah |
+| Hapus kategori | baris **benar-benar dihapus** — hanya boleh bila kategori tidak dipakai POI mana pun |
+| Tambah/ubah POI | baris `poi` bertambah / berubah (slug dibuat otomatis, status awal `draft`) |
+| Hapus POI | **soft delete**: baris tetap ada, kolom `dihapus_pada` diisi waktu |
+| Unggah foto POI | baris baru di `poi_foto` + berkas di `public/uploads/poi` |
+| Semua aksi tulis & login | baris baru di `audit_log` (nilai lama + baru, IP, waktu) |
 
 ## Kesesuaian dengan ERD MK-1 (tugas MK-3)
 
