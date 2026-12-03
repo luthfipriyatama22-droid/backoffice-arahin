@@ -115,6 +115,13 @@ Agar pengiriman sungguhan berhasil, urutannya wajib begini:
 Seluruh aksi tulis dasbor (tambah/ubah/hapus POI, kategori, akun, rilis, laporan, dst.)
 **langsung mengubah berkas `database/database.sqlite`** — tidak ada penyimpanan terpisah.
 
+> **Penting soal `DB_DATABASE`.** Untuk SQLite, `DB_DATABASE` adalah **lokasi berkas**,
+> bukan nama database seperti pada MySQL. Menulis `DB_DATABASE=arahin` membuat Laravel
+> mencari berkas bernama `arahin` dan muncul error
+> `Database file at path [arahin] does not exist`. Biarkan baris itu **dikosongkan**
+> (atau dihapus) agar memakai `database/database.sqlite` bawaan proyek. Setelah mengubah
+> `.env`, wajib `php artisan config:clear` dan **restart** `php artisan serve`.
+
 Cara membuktikannya sendiri:
 
 ```bash
