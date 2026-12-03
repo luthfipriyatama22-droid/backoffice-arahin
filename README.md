@@ -170,6 +170,11 @@ Beberapa perilaku sengaja dirancang seperti ini:
 Skema, fokus CRUD, dan bukti pemenuhan setiap ketentuan tugas dijelaskan pada
 **[`docs/LAPORAN-TUGAS-MK3.md`](docs/LAPORAN-TUGAS-MK3.md)**.
 
+Untuk keperluan presentasi/tanya jawab tersedia ringkasan siap cetak:
+**[`docs/Catatan-Penjelasan-MK-3.docx`](docs/Catatan-Penjelasan-MK-3.docx)** (versi PDF juga disertakan) —
+berisi penjelasan versi Laravel, cara koneksi database, struktur & relasi tabel, normalisasi 3NF,
+alur CRUD, autentikasi, cara menjalankan, serta kemungkinan pertanyaan penguji beserta jawabannya.
+
 Ringkas: tabel mengikuti ERD MK-1 (`admin_user`, `kategori`, `poi`, `poi_foto`,
 `area_offline`, `rilis`, `pengaturan`, `override_edge`, `usulan_poi`, `laporan_rute`,
 `audit_log`); fokus CRUD = **POI + KATEGORI**; data contoh 12 kategori & 14 POI.
