@@ -134,8 +134,25 @@ php -r "$p=new PDO('sqlite:database/database.sqlite');
   foreach ($p->query('SELECT id,nama,warna FROM kategori ORDER BY id DESC LIMIT 5') as $r) print_r($r);"
 ```
 
-Atau buka berkas `database/database.sqlite` dengan **DB Browser for SQLite** / ekstensi
-SQLite di VS Code, lalu bandingkan sebelum–sesudah mengubah data di dasbor.
+**Cek langsung di SQLite (VS Code).** Berkas databasenya ada di `database/database.sqlite`.
+
+1. Klik `database/database.sqlite` di panel Explorer → terbuka sebagai tabel (ekstensi
+   **SQLite Viewer**). Klik nama tabel di kiri untuk melihat barisnya.
+2. Untuk menulis query: klik kanan berkas → **Open Database**, lalu `Ctrl+Shift+P` →
+   **SQLite: New Query**, tulis query dan jalankan.
+
+Contoh query yang sering dipakai saat demo:
+
+```sql
+SELECT * FROM kategori ORDER BY id;
+SELECT id, nama, status, dihapus_pada FROM poi ORDER BY id DESC LIMIT 10;
+SELECT * FROM poi WHERE dihapus_pada IS NOT NULL;          -- POI yang dihapus lembut
+SELECT * FROM audit_log ORDER BY id DESC LIMIT 20;         -- jejak setiap aksi
+SELECT COUNT(*) FROM poi WHERE status = 'published';
+```
+
+**Alternatif tanpa VS Code:** aplikasi **DB Browser for SQLite** (buka berkasnya, klik
+tab *Browse Data*), atau langsung lewat PHP seperti contoh perintah di atas.
 
 Beberapa perilaku sengaja dirancang seperti ini:
 
