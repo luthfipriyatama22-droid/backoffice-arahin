@@ -164,15 +164,42 @@ class GoogleAuthController extends Controller
             ?? User::where('surel', $surel)->first();
 
         if ($user) {
-            if (! $user->aktif || $user->butuhVerifikasiEmail()) {
+            $lama = ['aktif' => (bool) $user->aktif, 'google_id' => $user->google_id];
+
+            // Akun yang dinonaktifkan superadmin tetap ditolak.
+            // Akun yang hanya menunggu verifikasi email TIDAK ditolak: Google
+            // sudah memverifikasi identitasnya, jadi kode email tidak diperlukan.
+            if (! $user->aktif && ! $user->butuhVerifikasiEmail()) {
                 return redirect()->route('login')->withErrors([
-                    'surel' => 'Akun ' . $surel . ' belum aktif. Selesaikan verifikasi email atau hubungi superadmin.',
+                    'surel' => 'Akun ' . $surel . ' sedang dinonaktifkan. Hubungi superadmin.',
                 ]);
+            }
+
+            $perubahan = [];
+
+            if ($user->butuhVerifikasiEmail()) {
+                $perubahan['kode_verifikasi']       = null;
+                $perubahan['kode_kedaluwarsa_pada'] = null;
+                $perubahan['percobaan_verifikasi']  = 0;
+            }
+
+            if (! $user->aktif) {
+                $perubahan['aktif'] = true;
             }
 
             // Tautkan akun Google pada akun admin yang sudah ada.
             if (! $user->google_id) {
-                $user->update(['google_id' => $googleId]);
+                $perubahan['google_id'] = $googleId;
+            }
+
+            if ($perubahan !== []) {
+                $user->update($perubahan);
+
+                AuditService::catat('update', 'admin_user', $user->id, $lama, [
+                    'aktif'     => (bool) $user->aktif,
+                    'google_id' => $user->google_id,
+                    'sumber'    => 'aktivasi_via_login_google',
+                ]);
             }
         } else {
             // Daftar otomatis sebagai Editor Data (peran paling terbatas untuk data POI).

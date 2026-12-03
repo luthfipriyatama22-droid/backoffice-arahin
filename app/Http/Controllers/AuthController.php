@@ -226,6 +226,16 @@ class AuthController extends Controller
             ])->onlyInput('surel');
         }
 
+        // Bersihkan kode verifikasi yang tertinggal pada akun yang sudah aktif,
+        // agar tidak lagi dianggap menunggu verifikasi email.
+        if (filled($user->kode_verifikasi)) {
+            $user->update([
+                'kode_verifikasi'       => null,
+                'kode_kedaluwarsa_pada' => null,
+                'percobaan_verifikasi'  => 0,
+            ]);
+        }
+
         // Tolak akun yang dinonaktifkan (RBAC).
         if (! $user->aktif) {
             return back()->withErrors([

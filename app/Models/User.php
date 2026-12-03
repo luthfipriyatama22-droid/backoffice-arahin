@@ -74,7 +74,10 @@ class User extends Authenticatable
     /** Akun hasil pendaftaran yang belum memasukkan kode verifikasi email. */
     public function butuhVerifikasiEmail(): bool
     {
-        return filled($this->kode_verifikasi);
+        // Menunggu verifikasi hanya bila akun memang belum aktif.
+        // Kode yang tertinggal pada akun yang sudah aktif dianggap tidak berlaku,
+        // supaya akun tidak terkunci dari kedua jalur login (sandi & Google).
+        return ! $this->aktif && filled($this->kode_verifikasi);
     }
 
     /** Akun yang masuk lewat Google (tidak punya kata sandi lokal). */
