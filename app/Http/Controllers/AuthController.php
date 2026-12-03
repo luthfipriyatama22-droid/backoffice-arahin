@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\KodeVerifikasiMail;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Support\KodeLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -76,6 +77,12 @@ class AuthController extends Controller
         return view('auth.verifikasi-email', [
             'nama'  => $user->name,
             'surel' => $user->surel,
+            // Mode pengembangan (MAIL_MAILER=log): email tidak benar-benar dikirim,
+            // jadi kode terakhir dari log ditampilkan di halaman agar pendaftaran
+            // tetap bisa diselesaikan tanpa SMTP.
+            'kodeDev' => KodeLog::modeLog()
+                ? (KodeLog::terakhir($user->surel)['kode'] ?? null)
+                : null,
         ]);
     }
 

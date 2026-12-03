@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Support\KodeLog;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\File;
 
 /**
  * Menampilkan kode verifikasi email terakhir dari berkas log.
@@ -20,58 +20,14 @@ class KodeVerifikasi extends Command
 
     public function handle(): int
     {
-        $berkas = storage_path('logs/laravel.log');
+        $surel = $this->argument('surel');
+        $terakhir = KodeLog::terakhir($surel);
 
-        if (! File::exists($berkas)) {
-            $this->error('Berkas log belum ada: ' . $berkas);
-            return self::FAILURE;
-        }
-
-        $baris = preg_split("/\r\n|\n|\r/", (string) File::get($berkas));
-        $saring = $this->argument('surel');
-        $hasil = [];
-
-        foreach ($baris as $i => $isi) {
-            if (! str_starts_with(trim($isi), 'To: ')) {
-                continue;
-            }
-
-            $surel = trim(substr(trim($isi), 4));
-            if ($saring && strcasecmp($saring, $surel) !== 0) {
-                continue;
-            }
-
-            $kode = null;
-            for ($j = $i; $j < min($i + 200, count($baris)); $j++) {
-                if (preg_match('/letter-spacing:0\.42em[^>]*>\s*(\d{6})\b/', $baris[$j], $m)
-                    || preg_match('/>\s*(\d{6})\s*</', $baris[$j], $m)) {
-                    $kode = $m[1];
-                    break;
-                }
-            }
-
-            if ($kode === null) {
-                continue;
-            }
-
-            $waktu = '';
-            for ($k = $i; $k >= 0 && $k > $i - 40; $k--) {
-                if (preg_match('/^\[([^\]]+)\]/', $baris[$k], $w)) {
-                    $waktu = $w[1];
-                    break;
-                }
-            }
-
-            $hasil[] = ['surel' => $surel, 'kode' => $kode, 'waktu' => $waktu];
-        }
-
-        if ($hasil === []) {
-            $this->warn('Tidak ada kode verifikasi di log' . ($saring ? " untuk {$saring}" : '') . '.');
+        if ($terakhir === null) {
+            $this->warn('Tidak ada kode verifikasi di log' . ($surel ? " untuk {$surel}" : '') . '.');
             $this->line('Pastikan MAIL_MAILER=log lalu daftarkan akun baru melalui /register.');
             return self::FAILURE;
         }
-
-        $terakhir = end($hasil);
 
         $this->newLine();
         $this->line('  <options=bold>Kode Verifikasi Email Terakhir</>');

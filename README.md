@@ -85,12 +85,18 @@ MAIL_FROM_ADDRESS="alamatanda@gmail.com"
 ```
 
 Dengan `MAIL_MAILER=log` (bawaan), kode verifikasi **tidak dikirim ke Gmail** — isi email
-hanya ditulis ke `storage/logs/laravel.log`. Ambil kodenya dengan:
+hanya ditulis ke `storage/logs/laravel.log`. Supaya pendaftaran tetap bisa diselesaikan
+tanpa SMTP, halaman `/register/verifikasi` **menampilkan kodenya sendiri** (kotak
+"Mode pengembangan") dan mengisikannya otomatis ke 6 kotak kode; cukup klik
+**Verifikasi & Aktifkan Akun**. Kodenya juga bisa diambil lewat terminal:
 
 ```bash
 php artisan kode:verifikasi                    # kode terakhir (siapa pun)
 php artisan kode:verifikasi nama@gmail.com     # kode terakhir untuk surel tertentu
 ```
+
+> Pengingat mode pengembangan hanya muncul ketika `MAIL_MAILER=log`. Begitu SMTP aktif
+> (`MAIL_MAILER=smtp`), kode **tidak lagi ditampilkan** di halaman dan hanya dikirim ke email.
 
 > Jadi bila pendaftar tidak menerima email, itu bukan bug: penyebab paling umum adalah
 > `MAIL_MAILER` masih `log`. Blok SMTP Gmail sudah disiapkan (dikomentari) di `.env`;

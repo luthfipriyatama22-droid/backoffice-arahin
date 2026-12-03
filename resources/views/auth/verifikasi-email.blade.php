@@ -72,6 +72,20 @@
             <div class="err">{{ $errors->verifikasi->first() }}</div>
         @endif
 
+        @if (! empty($kodeDev))
+            <div class="flash flash-ok" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <span>
+                    <strong>Mode pengembangan:</strong> email tidak benar-benar dikirim
+                    (<code>MAIL_MAILER=log</code>). Kode terakhir:
+                    <strong id="kodeDev" class="tabular" style="letter-spacing:0.18em;">{{ $kodeDev }}</strong>
+                </span>
+                <button type="button" onclick="isiKodeDev()" class="btn-ghost"
+                        style="width:auto; padding:0 12px; height:32px; font-size:12px; flex:0 0 auto;">
+                    Isi otomatis
+                </button>
+            </div>
+        @endif
+
         <form method="POST" action="{{ route('verifikasi.email.proses') }}">
             @csrf
             <input type="hidden" name="kode" id="kodeGabungan" value="" />
@@ -153,7 +167,21 @@
 
             document.querySelector('form')?.addEventListener('submit', sync);
             inputs[0]?.focus();
+
+            // Mode pengembangan: kode dari log langsung diisikan agar pendaftaran
+            // bisa diselesaikan tanpa email sungguhan.
+            if (document.getElementById('kodeDev')) isiKodeDev();
         })();
+
+        function isiKodeDev() {
+            const kode = (document.getElementById('kodeDev')?.textContent || '').replace(/\D/g, '').slice(0, 6);
+            if (kode.length !== 6) return;
+
+            const inputs = Array.from(document.querySelectorAll('.digit'));
+            kode.split('').forEach((d, i) => { if (inputs[i]) inputs[i].value = d; });
+            document.getElementById('kodeGabungan').value = kode;
+            inputs[5]?.focus();
+        }
     </script>
 </body>
 </html>
