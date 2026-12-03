@@ -219,7 +219,7 @@
         summary.btn-summary::-webkit-details-marker { display: none; }
 
         /* Toolbar aksi pada tabel Akun Admin (susunan rapi: satu baris tombol + panel form) */
-        .aksi-admin { display: inline-flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: 8px; max-width: 360px; }
+        .aksi-admin { display: inline-flex; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-end; gap: 6px; }
         .aksi-admin form { margin: 0; }
         .aksi-btn {
             height: 30px; padding: 0 12px; border-radius: 9px;

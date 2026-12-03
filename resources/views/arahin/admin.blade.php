@@ -48,7 +48,9 @@
                             </details>
 
                             <details class="aksi-menu">
-                                <summary class="aksi-btn aksi-btn-kuning">Ubah Peran</summary>
+                                <summary class="icon-btn" title="Ubah Peran (RBAC)" @if ($u->id === auth()->id()) style="opacity:0.45; cursor:not-allowed;" @endif>
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                </summary>
                                 <form method="POST" action="{{ route('admin.peran', $u) }}" class="aksi-panel">
                                     @csrf
                                     <select class="field-input" name="peran" @disabled($u->id === auth()->id())>
@@ -65,7 +67,9 @@
                                       onsubmit="return confirm('Hapus akun {{ $u->surel }}? Tindakan ini permanen dan tidak bisa dibatalkan.');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="aksi-btn aksi-btn-merah">Hapus</button>
+                                    <button type="submit" class="icon-btn icon-btn-danger" title="Hapus akun">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                                    </button>
                                 </form>
                             @endif
                         </div>
