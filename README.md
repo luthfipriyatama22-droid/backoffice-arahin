@@ -110,7 +110,7 @@ Database: SQLite di `database/database.sqlite`.
 | Kalibrasi & Override | `/kalibrasi` | Profil kecepatan, pengaturan rute, uji rute A→B, override graf |
 | Usulan POI | `/moderasi` | Setujui → POI draft / tolak |
 | Laporan Rute | `/laporan` | Ubah status & tindakan, tutup laporan |
-| Akun Admin | `/akun-admin` | Tambah akun, aktif/nonaktif, ubah peran (RBAC), ubah PIN, ganti sandi, hapus akun (khusus superadmin) |
+| Akun Admin | `/akun-admin` | Tambah akun (bawah); ikon **pensil** menyunting nama, surel, peran (RBAC), status, kata sandi & PIN 2FA; ikon **tong sampah** menghapus akun |
 | Audit Log | `/audit` | Jejak kronologis append-only + ekspor CSV |
 | Trayek & Pengaturan | `/pengaturan` | Trayek, versi minimum, pengumuman, saklar AI Planner |
 

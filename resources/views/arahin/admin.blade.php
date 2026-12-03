@@ -23,44 +23,10 @@
                     <td><span style="padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; background:{{ $u->aktif ? '#E5EBDD' : '#F5F4EE' }}; color:{{ $u->aktif ? '#3F6B4F' : '#737A73' }};">{{ $u->aktif ? 'Aktif' : 'Nonaktif' }}</span></td>
                     <td class="aksi-col" style="vertical-align:top;">
                         <div class="aksi-admin">
-                            <form method="POST" action="{{ route('admin.toggle', $u) }}">
-                                @csrf
-                                <button type="submit" class="aksi-btn {{ $u->aktif ? 'aksi-btn-netral' : 'aksi-btn-hijau' }}">{{ $u->aktif ? 'Nonaktifkan' : 'Aktifkan' }}</button>
-                            </form>
-
-                            <details class="aksi-menu">
-                                <summary class="aksi-btn aksi-btn-hijau">Ubah PIN</summary>
-                                <form method="POST" action="{{ route('admin.pin', $u) }}" class="aksi-panel">
-                                    @csrf
-                                    <input class="field-input tabular" name="pin" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}"
-                                           placeholder="PIN 6 digit" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" required />
-                                    <button type="submit" class="aksi-btn aksi-btn-hijau">Simpan</button>
-                                </form>
-                            </details>
-
-                            <details class="aksi-menu">
-                                <summary class="aksi-btn aksi-btn-netral">Ganti Sandi</summary>
-                                <form method="POST" action="{{ route('admin.reset', $u) }}" class="aksi-panel">
-                                    @csrf
-                                    <input class="field-input" name="password" type="text" placeholder="Kata sandi baru" required />
-                                    <button type="submit" class="aksi-btn aksi-btn-hijau">Simpan</button>
-                                </form>
-                            </details>
-
-                            <details class="aksi-menu">
-                                <summary class="icon-btn" title="Ubah Peran (RBAC)" @if ($u->id === auth()->id()) style="opacity:0.45; cursor:not-allowed;" @endif>
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                                </summary>
-                                <form method="POST" action="{{ route('admin.peran', $u) }}" class="aksi-panel">
-                                    @csrf
-                                    <select class="field-input" name="peran" @disabled($u->id === auth()->id())>
-                                        @foreach (\App\Support\Peran::semua() as $p)
-                                            <option value="{{ $p }}" @selected($u->peran === $p)>{{ \App\Support\Peran::label($p) }}</option>
-                                        @endforeach
-                                    </select>
-                                    <button type="submit" class="aksi-btn aksi-btn-hijau" @disabled($u->id === auth()->id())>Simpan</button>
-                                </form>
-                            </details>
+                            <button type="button" class="icon-btn" title="Sunting akun (nama, surel, peran, sandi, PIN)"
+                                    onclick="openAdminModal({{ $u->id }})">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                            </button>
 
                             @if ($u->id !== auth()->id())
                                 <form method="POST" action="{{ route('admin.destroy', $u) }}"
@@ -81,8 +47,9 @@
 </div>
 
 <div style="font-size:12px; color:#737A73;">
-    Superadmin dapat menambah akun, <strong>mengubah peran</strong>, mengganti kata sandi/PIN, menonaktifkan, dan <strong>menghapus akun admin lain</strong>.
-    Akun yang sedang Anda gunakan serta superadmin aktif terakhir tidak dapat dihapus atau diturunkan perannya. Setiap penghapusan dan perubahan peran tercatat di <strong>Audit Log</strong>.
+    Klik ikon <strong>pensil</strong> untuk menyunting akun: nama admin, surel (Gmail), peran (RBAC), status akun, kata sandi, dan PIN 2FA.
+Ikon <strong>tong sampah</strong> menghapus akun permanen (dengan konfirmasi). Baris akun yang sedang Anda gunakan tidak memiliki ikon hapus dan perannya terkunci.
+Semua perubahan tercatat di <strong>Audit Log</strong>.
 </div>
 
 <div id="formTambahAdmin" class="arahin-card" style="padding:20px; border-radius:22px;">
@@ -118,4 +85,17 @@
         </div>
     </form>
 </div>
+
+@php
+    $dataAdmin = $users->mapWithKeys(fn ($u) => [$u->id => [
+        'nama'  => $u->name,
+        'surel' => $u->surel,
+        'peran' => $u->peran,
+        'aktif' => (bool) $u->aktif,
+        'diri'  => $u->id === auth()->id(),
+    ]]);
+@endphp
+<script>
+    window.ADMIN_DATA = @json($dataAdmin);
+</script>
 @endsection

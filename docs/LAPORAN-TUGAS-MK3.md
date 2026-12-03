@@ -376,7 +376,7 @@ sehingga dapat dipindahkan tanpa perubahan kode.
 | Kode verifikasi benar | ✅ akun aktif, kode dihapus, diarahkan ke halaman masuk |
 | Login setelah verifikasi (sandi + PIN) | ✅ masuk ke `/dashboard` |
 | Tombol **Masuk dengan Google** tanpa kredensial | ✅ kembali ke login dengan pesan "Login Google belum aktif" |
-| Tombol aksi Akun Admin | ✅ satu baris rapi: Nonaktifkan · Ubah PIN · **Ganti Sandi** · Ubah Peran · Hapus (baris akun sendiri tanpa Hapus) |
+| Tombol aksi Akun Admin | ✅ hanya dua ikon seperti Daftar POI: **pensil** (panel sunting: nama, surel, peran, status, sandi, PIN) dan **tong sampah** (hapus); baris akun sendiri tanpa ikon hapus |
 | Halaman dasbor tanpa login | ✅ dialihkan ke `/login` |
 | Tambah kategori + pilih warna dari palet | ✅ tersimpan (`#8C682B`), muncul di kartu |
 | Ubah kategori (nama + warna) | ✅ tersimpan |

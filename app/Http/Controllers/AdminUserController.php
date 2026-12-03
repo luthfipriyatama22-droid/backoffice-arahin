@@ -102,6 +102,89 @@ class AdminUserController extends Controller
     }
 
     /**
+     * Sunting satu akun admin dari panel pensil: nama, surel, peran, status,
+     * kata sandi (opsional), dan PIN 2FA (opsional).
+     */
+    public function update(Request $request, User $user)
+    {
+        $this->izinkan('crudAdmin');
+
+        $data = $request->validate([
+            'name'     => 'required|string|max:120',
+            'surel'    => 'required|email|unique:admin_user,surel,' . $user->id,
+            'peran'    => 'required|in:' . implode(',', Peran::semua()),
+            'aktif'    => 'required|boolean',
+            'password' => 'nullable|string|min:6',
+            'pin'      => 'nullable|digits:6',
+        ], [
+            'surel.unique' => 'Surel itu sudah dipakai akun lain.',
+            'password.min' => 'Kata sandi minimal 6 karakter.',
+            'pin.digits'   => 'PIN harus terdiri dari tepat 6 digit angka.',
+        ]);
+
+        $diri      = $user->id === auth()->id();
+        $peranLama = $user->peran;
+        $aktifBaru = (bool) $data['aktif'];
+
+        if ($diri && $data['peran'] !== $peranLama) {
+            return back()->with('error', 'Peran akun Anda sendiri tidak dapat diubah dari layar ini.');
+        }
+
+        if ($diri && ! $aktifBaru) {
+            return back()->with('error', 'Anda tidak dapat menonaktifkan akun yang sedang Anda gunakan.');
+        }
+
+        $turunkanPeran = $peranLama === Peran::SUPERADMIN && $data['peran'] !== Peran::SUPERADMIN;
+
+        if ($user->aktif && $peranLama === Peran::SUPERADMIN && ($turunkanPeran || ! $aktifBaru)) {
+            $superAktif = User::where('peran', Peran::SUPERADMIN)->where('aktif', true)->count();
+
+            if ($superAktif <= 1) {
+                return back()->with('error', 'Tidak boleh menurunkan peran atau menonaktifkan superadmin aktif terakhir.');
+            }
+        }
+
+        $lama = [
+            'nama'  => $user->name,
+            'surel' => $user->surel,
+            'peran' => $user->peran,
+            'aktif' => (bool) $user->aktif,
+        ];
+
+        $isi = [
+            'name'  => $data['name'],
+            'surel' => $data['surel'],
+            'peran' => $data['peran'],
+            'aktif' => $aktifBaru,
+        ];
+
+        $sandiDiubah = filled($data['password'] ?? null);
+        $pinDiubah   = filled($data['pin'] ?? null);
+
+        // Kolom password & pin sudah memakai cast 'hashed' pada model, jadi nilai mentah.
+        if ($sandiDiubah) {
+            $isi['password'] = $data['password'];
+        }
+
+        if ($pinDiubah) {
+            $isi['pin'] = $data['pin'];
+        }
+
+        $user->update($isi);
+
+        AuditService::catat('update', 'admin_user', $user->id, $lama, [
+            'nama'         => $user->name,
+            'surel'        => $user->surel,
+            'peran'        => $user->peran,
+            'aktif'        => (bool) $user->aktif,
+            'sandi_diubah' => $sandiDiubah,
+            'pin_diubah'   => $pinDiubah,
+        ]);
+
+        return back()->with('success', "Akun \"{$user->name}\" berhasil diperbarui.");
+    }
+
+    /**
      * Ubah peran (RBAC) akun admin lain. Khusus superadmin.
      * Peran akun sendiri tidak boleh diubah agar tidak terjadi lockout.
      */

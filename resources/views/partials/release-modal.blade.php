@@ -49,4 +49,6 @@
             </div>
         </form>
     </div>
+
+    @include('partials.admin-modal')
 </div>

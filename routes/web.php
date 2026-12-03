@@ -100,6 +100,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/akun-admin/{user}/reset', [AdminUserController::class, 'reset'])->name('admin.reset');
     Route::post('/akun-admin/{user}/pin', [AdminUserController::class, 'updatePin'])->name('admin.pin');
     Route::post('/akun-admin/{user}/peran', [AdminUserController::class, 'updatePeran'])->name('admin.peran');
+    Route::put('/akun-admin/{user}', [AdminUserController::class, 'update'])->name('admin.update');
     Route::delete('/akun-admin/{user}', [AdminUserController::class, 'destroy'])->name('admin.destroy');
 
     // Audit log (P1)
