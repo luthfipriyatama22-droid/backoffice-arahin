@@ -1,10 +1,10 @@
 @extends('layouts.arahin')
 
 @section('content')
-<div class="cards-grid">
+<div class="cards-grid" style="align-items:stretch;">
     @forelse ($usulan as $u)
         @php $kat = $u->kategori; @endphp
-        <div class="arahin-card" style="padding:20px; border-radius:22px; display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+        <div class="arahin-card" style="height:100%; padding:20px; border-radius:22px; display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
             <div>
                 <div style="display:flex; align-items:center; justify-content:space-between;">
                     <span style="padding:4px 10px; border-radius:8px; background:{{ $u->status === 'baru' ? 'rgba(198,154,85,0.2)' : '#E5EBDD' }}; color:{{ $u->status === 'baru' ? '#8C682B' : '#3F6B4F' }}; font-size:11px; font-weight:700; text-transform:uppercase;">Status: {{ $u->status }}</span>
