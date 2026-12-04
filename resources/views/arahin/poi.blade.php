@@ -146,10 +146,10 @@
                                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                                                     </button>
 
-                                                    <form method="POST" action="{{ route('poi.destroy', $poi) }}" onsubmit="return confirm('Hapus POI {{ $poi->nama }}? (soft delete — barisnya tetap tersimpan di database)')">
+                                                    <form method="POST" action="{{ route('poi.destroy', $poi) }}" onsubmit="return confirm('Hapus POI {{ $poi->nama }} dari database secara permanen (beserta fotonya)? Tindakan ini tidak bisa dibatalkan.')">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" class="icon-btn icon-btn-danger" title="Soft Delete POI">
+                                                        <button type="submit" class="icon-btn icon-btn-danger" title="Hapus POI dari database (permanen)">
                                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
                                                         </button>
                                                     </form>

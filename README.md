@@ -161,7 +161,7 @@ Beberapa perilaku sengaja dirancang seperti ini:
 | Tambah/ubah kategori | baris `kategori` bertambah / nilainya berubah |
 | Hapus kategori | baris **benar-benar dihapus** — hanya boleh bila kategori tidak dipakai POI mana pun |
 | Tambah/ubah POI | baris `poi` bertambah / berubah (slug dibuat otomatis, status awal `draft`) |
-| Hapus POI | **soft delete**: baris tetap ada, kolom `dihapus_pada` diisi waktu |
+| Hapus POI | baris `poi` **benar-benar dihapus** bersama baris `poi_foto` dan berkas fotonya di `public/uploads/poi` |
 | Unggah foto POI | baris baru di `poi_foto` + berkas di `public/uploads/poi` |
 | Semua aksi tulis & login | baris baru di `audit_log` (nilai lama + baru, IP, waktu) |
 
@@ -185,7 +185,7 @@ Database: SQLite di `database/database.sqlite`.
 | Layar | Route | Keterangan |
 |---|---|---|
 | Ringkasan | `/dashboard` | KPI, sebaran per kategori, rilis aktif, audit terbaru |
-| Daftar POI | `/poi` | CRUD, publish, soft delete, gabung duplikat, drawer editor + pratinjau kartu |
+| Daftar POI | `/poi` | CRUD, publish, hapus permanen, gabung duplikat, drawer editor + pratinjau kartu |
 | Peta Sebaran | `/peta` | Peta OpenStreetMap interaktif (Leaflet), sebaran POI, validasi BBox, deteksi duplikat <100 m |
 | Kategori POI | `/kategori` | CRUD, urutan, aktif/nonaktif, hapus hanya bila belum dipakai |
 | Rilis Dataset vN | `/rilis` | Pemeriksaan pra-rilis, terbitkan, rollback, unduh artefak |
@@ -216,7 +216,7 @@ Aksi yang tidak berhak ditolak server-side (`403`), bukan hanya disembunyikan di
 - Koordinat POI wajib di dalam **BBox Banyumas** (108.90–109.75 E; -7.75–-7.15 S).
 - Peringatan otomatis bila ada POI lain dalam **radius 100 m** (duplikat).
 - Publish POI wajib **deskripsi + minimal 1 foto**.
-- Hapus POI selalu **soft delete** (kolom `dihapus_pada`).
+- Hapus POI benar-benar membuang barisnya dari database (beserta baris foto dan berkasnya), sehingga isi database selalu sama dengan daftar di dasbor; filter **Tampilkan POI terhapus** tetap tersedia bila ada baris sisa dari versi sebelumnya (bisa dipulihkan atau dibuang).
 - Kategori hanya boleh dihapus bila belum dipakai POI.
 - Rilis ditolak tanpa **changelog**, tanpa POI published, atau bila ada POI tanpa foto / di luar BBox.
 - Hanya **satu** rilis `aktif`; rollback menandai versi lebih baru `ditarik`.

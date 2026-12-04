@@ -153,11 +153,36 @@ class PoiController extends Controller
     {
         $this->izinkan('crudPoi');
 
-        $poi->update(['dihapus_pada' => now(), 'diubah_pada' => now(), 'diubah_oleh' => auth()->id()]);
+        $nama = $poi->nama;
+        $berkasFoto = $this->hapusFotoPoi($poi);
 
-        AuditService::catat('delete', 'poi', $poi->id, null, ['dihapus_pada' => 'soft delete']);
+        // Hapus benar-benar dari database supaya dasbor dan isi database selalu sama.
+        $poi->delete();
 
-        return back()->with('success', "POI \"{$poi->nama}\" dihapus (soft delete) — rujukan rute lama tetap aman.");
+        AuditService::catat('delete', 'poi', $poi->id, [
+            'nama' => $nama,
+            'mode' => 'permanen_dari_dasbor',
+            'foto' => $berkasFoto,
+        ], null);
+
+        return back()->with('success', "POI \"{$nama}\" dihapus dari database beserta " . count($berkasFoto) . ' fotonya.');
+    }
+
+    /** Hapus seluruh baris poi_foto milik POI (beserta berkasnya) dan kembalikan daftar nama berkas. */
+    private function hapusFotoPoi(Poi $poi): array
+    {
+        $berkasFoto = [];
+
+        foreach ($poi->fotos as $foto) {
+            $berkasFoto[] = $foto->berkas;
+            $path = public_path('uploads/poi/' . $foto->berkas);
+            if (is_file($path)) {
+                @unlink($path);
+            }
+            $foto->delete();
+        }
+
+        return $berkasFoto;
     }
 
     /** Publikasikan POI (wajib deskripsi + foto + di dalam BBox). */
@@ -292,16 +317,7 @@ class PoiController extends Controller
         }
 
         $nama = $poi->nama;
-        $berkasFoto = [];
-
-        foreach ($poi->fotos as $foto) {
-            $berkasFoto[] = $foto->berkas;
-            $path = public_path('uploads/poi/' . $foto->berkas);
-            if (is_file($path)) {
-                @unlink($path);
-            }
-            $foto->delete();
-        }
+        $berkasFoto = $this->hapusFotoPoi($poi);
 
         $poi->delete();
 
