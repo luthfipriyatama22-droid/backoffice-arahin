@@ -159,7 +159,7 @@ Beberapa perilaku sengaja dirancang seperti ini:
 | Aksi di dasbor | Yang terjadi di database |
 |---|---|
 | Tambah/ubah kategori | baris `kategori` bertambah / nilainya berubah |
-| Hapus kategori | baris **benar-benar dihapus** — hanya boleh bila kategori tidak dipakai POI mana pun |
+| Hapus kategori | panel **Pindahkan & hapus**: POI dipindahkan ke kategori pengganti, lalu baris kategori **benar-benar dihapus** |
 | Tambah/ubah POI | baris `poi` bertambah / berubah (slug dibuat otomatis, status awal `draft`) |
 | Hapus POI | baris `poi` **benar-benar dihapus** bersama baris `poi_foto` dan berkas fotonya di `public/uploads/poi` |
 | Unggah foto POI | baris baru di `poi_foto` + berkas di `public/uploads/poi` |
@@ -187,7 +187,7 @@ Database: SQLite di `database/database.sqlite`.
 | Ringkasan | `/dashboard` | KPI, sebaran per kategori, rilis aktif, audit terbaru |
 | Daftar POI | `/poi` | CRUD, publish, hapus permanen, gabung duplikat, drawer editor + pratinjau kartu |
 | Peta Sebaran | `/peta` | Peta OpenStreetMap interaktif (Leaflet), sebaran POI, validasi BBox, deteksi duplikat <100 m |
-| Kategori POI | `/kategori` | CRUD, urutan, aktif/nonaktif, hapus hanya bila belum dipakai |
+| Kategori POI | `/kategori` | CRUD, urutan, aktif/nonaktif, hapus dengan memindahkan POI ke kategori pengganti |
 | Rilis Dataset vN | `/rilis` | Pemeriksaan pra-rilis, terbitkan, rollback, unduh artefak |
 | Area Offline | `/area-offline` | Manajemen `.pmtiles`, potong ulang |
 | Kalibrasi & Override | `/kalibrasi` | Profil kecepatan, pengaturan rute, uji rute A→B, override graf |
@@ -217,7 +217,8 @@ Aksi yang tidak berhak ditolak server-side (`403`), bukan hanya disembunyikan di
 - Peringatan otomatis bila ada POI lain dalam **radius 100 m** (duplikat).
 - Publish POI wajib **deskripsi + minimal 1 foto**.
 - Hapus POI benar-benar membuang barisnya dari database (beserta baris foto dan berkasnya), sehingga isi database selalu sama dengan daftar di dasbor; filter **Tampilkan POI terhapus** tetap tersedia bila ada baris sisa dari versi sebelumnya (bisa dipulihkan atau dibuang).
-- Kategori hanya boleh dihapus bila belum dipakai POI.
+- Kategori yang masih dipakai POI dihapus lewat panel **Pindahkan & hapus**: POI dipindahkan lebih dulu ke kategori pengganti, baru baris kategori dibuang dari database.
+- Semua dialog persetujuan (hapus POI, kategori, akun, rollback rilis, override) memakai panel konfirmasi bertema dasbor di tengah layar, bukan `confirm()` bawaan browser.
 - Rilis ditolak tanpa **changelog**, tanpa POI published, atau bila ada POI tanpa foto / di luar BBox.
 - Hanya **satu** rilis `aktif`; rollback menandai versi lebih baru `ditarik`.
 - Setiap aksi tulis & login dicatat ke `audit_log` (nilai lama & baru, IP, waktu).

@@ -66,6 +66,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/kategori/{kategori}', [KategoriController::class, 'update'])->name('kategori.update');
     Route::post('/kategori/{kategori}/toggle', [KategoriController::class, 'toggle'])->name('kategori.toggle');
     Route::delete('/kategori/{kategori}', [KategoriController::class, 'destroy'])->name('kategori.destroy');
+    Route::post('/kategori/{kategori}/hapus-pindahkan', [KategoriController::class, 'destroyPindah'])->name('kategori.destroyPindah');
 
     // Rilis dataset (P0)
     Route::get('/rilis', [RilisController::class, 'index'])->name('rilis.index');

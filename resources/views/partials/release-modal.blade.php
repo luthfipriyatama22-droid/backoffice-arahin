@@ -52,4 +52,5 @@
 
     @include('partials.admin-modal')
     @include('partials.modal-konfirmasi')
+    @include('partials.kategori-pindah-modal')
 </div>

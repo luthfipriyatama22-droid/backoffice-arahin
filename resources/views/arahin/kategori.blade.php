@@ -91,19 +91,24 @@
                     </button>
                 </form>
 
-                <form method="POST" action="{{ route('kategori.destroy', $kat) }}"
-                      data-konfirmasi="{{ $used > 0
-                          ? 'Kategori ' . $kat->nama . ' tidak bisa dihapus karena masih dipakai ' . $used . ' POI. Hapus atau pindahkan POI tersebut lebih dulu.'
-                          : 'Kategori ' . $kat->nama . ' akan dihapus dari database.' }}"
-                      data-konfirmasi-judul="{{ $used > 0 ? 'Kategori masih dipakai' : 'Hapus kategori?' }}"
-                      data-konfirmasi-tombol="{{ $used > 0 ? 'Mengerti' : 'Ya, hapus kategori' }}"
-                      data-konfirmasi-bahaya="{{ $used > 0 ? '0' : '1' }}">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="icon-btn icon-btn-danger" title="Hapus kategori">
+                @if ($used > 0)
+                    {{-- Kategori masih dipakai POI: POI dipindahkan dulu, lalu kategori dihapus. --}}
+                    <button type="button" class="icon-btn icon-btn-danger" title="Hapus kategori (POI dipindahkan lebih dulu)"
+                            onclick="openKategoriPindah({{ $kat->id }}, @js($kat->nama), {{ $used }})">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
                     </button>
-                </form>
+                @else
+                    <form method="POST" action="{{ route('kategori.destroy', $kat) }}"
+                          data-konfirmasi="Kategori {{ $kat->nama }} akan dihapus dari database. Tindakan ini tidak bisa dibatalkan."
+                          data-konfirmasi-judul="Hapus kategori?"
+                          data-konfirmasi-tombol="Ya, hapus kategori">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="icon-btn icon-btn-danger" title="Hapus kategori">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                        </button>
+                    </form>
+                @endif
             </div>
         </div>
     @endforeach

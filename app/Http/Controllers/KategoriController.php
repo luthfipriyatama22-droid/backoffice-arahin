@@ -6,6 +6,7 @@ use App\Models\Kategori;
 use App\Models\Poi;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /** CRUD kategori POI (CRUD ARAHIN §6.2). */
 class KategoriController extends Controller
@@ -91,5 +92,44 @@ class KategoriController extends Controller
         AuditService::catat('delete', 'kategori', $kategori->id, ['nama' => $nama], null);
 
         return back()->with('success', 'Kategori "' . $nama . '" dihapus.');
+    }
+
+    /**
+     * Hapus kategori yang masih dipakai POI dengan memindahkan POI-nya
+     * ke kategori lain terlebih dahulu, lalu kategori benar-benar dihapus.
+     */
+    public function destroyPindah(Request $request, Kategori $kategori)
+    {
+        $this->izinkan('crudKategori');
+
+        $data = $request->validate([
+            'pindah_ke' => [
+                'required', 'integer',
+                Rule::exists('kategori', 'id')->where(fn ($q) => $q->where('id', '!=', $kategori->id)),
+            ],
+        ], [
+            'pindah_ke.required' => 'Pilih kategori pengganti terlebih dahulu.',
+            'pindah_ke.exists'   => 'Kategori pengganti tidak ditemukan atau sama dengan kategori yang dihapus.',
+        ]);
+
+        $tujuan = Kategori::findOrFail($data['pindah_ke']);
+        $nama   = $kategori->nama;
+
+        $jumlahPoi = Poi::where('kategori_id', $kategori->id)->count();
+
+        Poi::where('kategori_id', $kategori->id)->update([
+            'kategori_id' => $tujuan->id,
+            'diubah_oleh' => auth()->id(),
+            'diubah_pada' => now(),
+        ]);
+
+        $kategori->delete();
+
+        AuditService::catat('delete', 'kategori', $kategori->id, [
+            'nama'             => $nama,
+            'poi_dipindahkan'  => $jumlahPoi,
+        ], ['pindah_ke' => $tujuan->id]);
+
+        return back()->with('success', 'Kategori "' . $nama . '" dihapus dari database; ' . $jumlahPoi . ' POI dipindahkan ke "' . $tujuan->nama . '".');
     }
 }
