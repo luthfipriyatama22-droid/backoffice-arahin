@@ -121,7 +121,9 @@
                                                         </button>
                                                     </form>
                                                     <form method="POST" action="{{ route('poi.permanen', $poi) }}"
-                                                          onsubmit="return confirm('Hapus PERMANEN POI {{ $poi->nama }} beserta fotonya? Baris ini akan benar-benar hilang dari database dan tidak bisa dikembalikan.')">
+                                                          data-konfirmasi="POI {{ $poi->nama }} akan dibuang permanen dari database beserta fotonya. Baris ini tidak bisa dikembalikan."
+                                                          data-konfirmasi-judul="Hapus permanen dari database?"
+                                                          data-konfirmasi-tombol="Ya, hapus permanen">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit" class="icon-btn icon-btn-danger" title="Hapus permanen dari database">
@@ -146,7 +148,10 @@
                                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                                                     </button>
 
-                                                    <form method="POST" action="{{ route('poi.destroy', $poi) }}" onsubmit="return confirm('Hapus POI {{ $poi->nama }} dari database secara permanen (beserta fotonya)? Tindakan ini tidak bisa dibatalkan.')">
+                                                    <form method="POST" action="{{ route('poi.destroy', $poi) }}"
+                                                          data-konfirmasi="POI {{ $poi->nama }} akan dihapus dari database beserta fotonya. Tindakan ini tidak bisa dibatalkan."
+                                                          data-konfirmasi-judul="Hapus POI dari database?"
+                                                          data-konfirmasi-tombol="Ya, hapus POI">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit" class="icon-btn icon-btn-danger" title="Hapus POI dari database (permanen)">

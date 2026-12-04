@@ -64,7 +64,7 @@
                 <div class="arahin-sub" style="padding:13px 14px; border-radius:15px; display:flex; flex-direction:column; gap:6px;">
                     <div style="display:flex; align-items:center; justify-content:space-between;">
                         <span style="padding:3px 9px; border-radius:7px; background:rgba(184,111,82,0.16); color:#B86F52; font-size:11px; font-weight:700; text-transform:uppercase;">{{ str_replace('_', ' ', $ov->tipe) }} · Moda: {{ $ov->moda }}</span>
-                        <form method="POST" action="{{ route('kalibrasi.override.destroy', $ov) }}" onsubmit="return confirm('Hapus override ini?')">
+                        <form method="POST" action="{{ route('kalibrasi.override.destroy', $ov) }}" data-konfirmasi="Override pada segmen ini akan dihapus dan rute kembali memakai bobot bawaan OSM." data-konfirmasi-judul="Hapus override graf?" data-konfirmasi-tombol="Ya, hapus override">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn-danger" style="height:26px; padding:0 9px; font-size:11px; border-radius:8px;">Hapus</button>

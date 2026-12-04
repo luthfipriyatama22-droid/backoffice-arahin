@@ -30,7 +30,7 @@
 
                 <div style="display:flex; align-items:center; gap:8px;">
                     @if (! $isAktif && auth()->user()->boleh('rollbackRilis'))
-                        <form method="POST" action="{{ route('rilis.rollback', $rel) }}" onsubmit="return confirm('Rollback ke rilis v{{ $rel->versi }}?')">
+                        <form method="POST" action="{{ route('rilis.rollback', $rel) }}" data-konfirmasi="Rollback ke rilis v{{ $rel->versi }}? Rilis yang sedang aktif akan digantikan versi ini." data-konfirmasi-judul="Rollback rilis dataset?" data-konfirmasi-tombol="Ya, rollback">
                             @csrf
                             <button type="submit" style="height:36px; padding:0 14px; border-radius:11px; background:#FAFAF7; color:#294936; border:1px solid #D8CBB5; font-size:12.5px; font-weight:600;">Rollback ke v{{ $rel->versi }}</button>
                         </form>

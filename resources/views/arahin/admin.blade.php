@@ -30,7 +30,9 @@
 
                             @if ($u->id !== auth()->id())
                                 <form method="POST" action="{{ route('admin.destroy', $u) }}"
-                                      onsubmit="return confirm('Hapus akun {{ $u->surel }}? Tindakan ini permanen dan tidak bisa dibatalkan.');">
+                                      data-konfirmasi="Hapus akun {{ $u->surel }}? Tindakan ini permanen dan tidak bisa dibatalkan."
+                                      data-konfirmasi-judul="Hapus akun admin?"
+                                      data-konfirmasi-tombol="Ya, hapus akun">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="icon-btn icon-btn-danger" title="Hapus akun">

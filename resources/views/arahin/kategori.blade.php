@@ -91,9 +91,13 @@
                     </button>
                 </form>
 
-                <form method="POST" action="{{ route('kategori.destroy', $kat) }}" onsubmit="return confirm(@js($used > 0
-                    ? 'Kategori ' . $kat->nama . ' tidak bisa dihapus karena masih dipakai ' . $used . ' POI.'
-                    : 'Hapus kategori ' . $kat->nama . '?'))">
+                <form method="POST" action="{{ route('kategori.destroy', $kat) }}"
+                      data-konfirmasi="{{ $used > 0
+                          ? 'Kategori ' . $kat->nama . ' tidak bisa dihapus karena masih dipakai ' . $used . ' POI. Hapus atau pindahkan POI tersebut lebih dulu.'
+                          : 'Kategori ' . $kat->nama . ' akan dihapus dari database.' }}"
+                      data-konfirmasi-judul="{{ $used > 0 ? 'Kategori masih dipakai' : 'Hapus kategori?' }}"
+                      data-konfirmasi-tombol="{{ $used > 0 ? 'Mengerti' : 'Ya, hapus kategori' }}"
+                      data-konfirmasi-bahaya="{{ $used > 0 ? '0' : '1' }}">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="icon-btn icon-btn-danger" title="Hapus kategori">

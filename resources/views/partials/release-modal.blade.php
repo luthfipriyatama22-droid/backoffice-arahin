@@ -51,4 +51,5 @@
     </div>
 
     @include('partials.admin-modal')
+    @include('partials.modal-konfirmasi')
 </div>
