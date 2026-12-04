@@ -17,14 +17,17 @@ class DashboardController extends Controller
     /** Layar Ringkasan (CRUD ARAHIN §10). */
     public function index()
     {
-        $pois = Poi::aktif()->where('status', '!=', 'merged')->with(['kategori', 'fotos'])->get();
+        $pois = Poi::aktif()->with(['kategori', 'fotos'])->get();
+        $tanpaGabung = $pois->where('status', '!=', 'merged');
 
         return view('arahin.ringkasan', [
             'totalPoi'      => $pois->count(),
             'published'     => $pois->where('status', 'published')->count(),
             'draft'         => $pois->where('status', 'draft')->count(),
+            'merged'        => $pois->where('status', 'merged')->count(),
             'kategori'      => Kategori::orderBy('urutan')->get(),
-            'poiPerKategori'=> $pois->groupBy('kategori_id')->map->count(),
+            'poiPerKategori'=> $tanpaGabung->groupBy('kategori_id')->map->count(),
+            'dasarSebaran'  => $tanpaGabung->count(),
             'aktifRilis'    => Rilis::aktif(),
             'laporanTerbuka'=> LaporanRute::whereIn('status', ['baru', 'diproses'])->count(),
             'areaOffline'   => AreaOffline::orderBy('id')->get(),

@@ -12,7 +12,7 @@
     $user = auth()->user();
     $r = request()->route()->getName();
 
-    $jmlPoi = Poi::aktif()->where('status', '!=', 'merged')->count();
+    $jmlPoi = Poi::aktif()->count();
     $jmlKategori = Kategori::count();
     $jmlArea = AreaOffline::count();
     $jmlOverride = OverrideEdge::count();

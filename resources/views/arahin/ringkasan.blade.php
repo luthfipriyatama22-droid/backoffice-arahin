@@ -25,7 +25,7 @@
         <div style="font-size:12px; font-weight:600; color:#737A73;">POI Terkurasi (Purwokerto–Banyumas)</div>
         <div class="tabular" style="display:flex; align-items:baseline; justify-content:space-between; margin-top:10px;">
             <span style="font-size:28px; font-weight:700;">{{ $totalPoi }}</span>
-            <span style="font-size:12px; font-weight:600; color:#3F6B4F;">{{ $published }} published · {{ $draft }} draft</span>
+            <span style="font-size:12px; font-weight:600; color:#3F6B4F;">{{ $published }} published · {{ $draft }} draft{{ $merged > 0 ? ' · ' . $merged . ' digabung' : '' }}</span>
         </div>
     </div>
 
@@ -60,7 +60,7 @@
             @foreach ($kategori as $kat)
                 @php
                     $count = $poiPerKategori[$kat->id] ?? 0;
-                    $pct = $totalPoi ? round($count / $totalPoi * 100) : 0;
+                    $pct = ($dasarSebaran ?? $totalPoi) ? round($count / ($dasarSebaran ?? $totalPoi) * 100) : 0;
                 @endphp
                 <div>
                     <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:5px;">
