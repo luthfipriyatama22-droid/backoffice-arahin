@@ -41,6 +41,7 @@ class PoiController extends Controller
         return view('arahin.poi', [
             'pois'     => $q->orderBy('nama')->get(),
             'kategori' => Kategori::orderBy('urutan')->get(),
+            'jumlahTerhapus' => Poi::whereNotNull('dihapus_pada')->count(),
             'filter'   => [
                 'cari'        => $request->string('cari')->toString(),
                 'kategori'    => $request->integer('kategori'),
@@ -252,6 +253,65 @@ class PoiController extends Controller
         ]);
 
         return $nama;
+    }
+
+    /**
+     * Pulihkan POI yang dihapus lembut (kolom dihapus_pada dikosongkan).
+     */
+    public function pulihkan(Poi $poi)
+    {
+        $this->izinkan('crudPoi');
+
+        if (! $poi->dihapus_pada) {
+            return back()->with('warning', 'POI ini tidak sedang dalam status terhapus.');
+        }
+
+        $poi->update([
+            'dihapus_pada' => null,
+            'diubah_oleh'  => auth()->id(),
+            'diubah_pada'  => now(),
+        ]);
+
+        AuditService::catat('update', 'poi', $poi->id,
+            ['dihapus_pada' => 'terisi', 'status' => $poi->status],
+            ['dihapus_pada' => null, 'aksi' => 'pulihkan']);
+
+        return back()->with('success', "POI \"{$poi->nama}\" dipulihkan dan tampil kembali di daftar.");
+    }
+
+    /**
+     * Hapus POI secara permanen dari database beserta baris foto dan berkasnya.
+     * Hanya boleh untuk POI yang sudah dihapus lembut.
+     */
+    public function hapusPermanen(Poi $poi)
+    {
+        $this->izinkan('crudPoi');
+
+        if (! $poi->dihapus_pada) {
+            return back()->with('error', 'Hapus permanen hanya untuk POI yang sudah dihapus lembut. Pakai tombol hapus biasa lebih dulu.');
+        }
+
+        $nama = $poi->nama;
+        $berkasFoto = [];
+
+        foreach ($poi->fotos as $foto) {
+            $berkasFoto[] = $foto->berkas;
+            $path = public_path('uploads/poi/' . $foto->berkas);
+            if (is_file($path)) {
+                @unlink($path);
+            }
+            $foto->delete();
+        }
+
+        $poi->delete();
+
+        AuditService::catat('delete', 'poi', $poi->id, [
+            'nama'    => $nama,
+            'mode'    => 'permanen',
+            'foto'    => $berkasFoto,
+        ], null);
+
+        return back()->with('success', "POI \"{$nama}\" dihapus permanen dari database beserta " . count($berkasFoto) . ' fotonya.');
     }
 
     /** Deteksi POI lain dalam radius 100 m (dihitung di PHP, bukan SQL float). */

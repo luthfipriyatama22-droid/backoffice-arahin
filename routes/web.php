@@ -50,6 +50,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/poi', [PoiController::class, 'store'])->name('poi.store');
     Route::put('/poi/{poi}', [PoiController::class, 'update'])->name('poi.update');
     Route::delete('/poi/{poi}', [PoiController::class, 'destroy'])->name('poi.destroy');
+    Route::post('/poi/{poi}/pulihkan', [PoiController::class, 'pulihkan'])->name('poi.pulihkan');
+    Route::delete('/poi/{poi}/permanen', [PoiController::class, 'hapusPermanen'])->name('poi.permanen');
     Route::post('/poi/{poi}/publikasi', [PoiController::class, 'publish'])->name('poi.publish');
     Route::post('/poi/{poi}/gabung', [PoiController::class, 'merge'])->name('poi.merge');
 

@@ -45,7 +45,7 @@
 
     <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#737A73; cursor:pointer;">
         <input type="checkbox" name="tampil_hapus" value="1" onchange="this.form.submit()" @checked($filter['tampilHapus']) style="accent-color:#3F6B4F;" />
-        <span>Tampilkan Soft-Deleted</span>
+        <span>Tampilkan POI terhapus {{ $jumlahTerhapus > 0 ? '(' . $jumlahTerhapus . ' baris masih ada di database)' : '(tidak ada)' }}</span>
     </label>
 </form>
 
@@ -104,38 +104,56 @@
                                             </div>
                                         </td>
                     <td>
-                        <span style="padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; background:{{ $poi->status === 'published' ? '#E5EBDD' : ($poi->status === 'merged' ? '#D8CBB5' : '#F5F4EE') }}; color:{{ $poi->status === 'published' ? '#3F6B4F' : '#202420' }};">
-                            {{ $isDeleted ? 'deleted (soft)' : $poi->status }}
+                        <span style="padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; background:{{ $isDeleted ? 'rgba(184,111,82,0.16)' : ($poi->status === 'published' ? '#E5EBDD' : ($poi->status === 'merged' ? '#D8CBB5' : '#F5F4EE')) }}; color:{{ $isDeleted ? '#B86F52' : ($poi->status === 'published' ? '#3F6B4F' : '#202420') }};">
+                            {{ $isDeleted ? 'TERHAPUS (soft)' : $poi->status }}
                         </span>
+                        @if ($isDeleted)
+                            <div class="tabular" style="font-size:10.5px; color:#737A73; margin-top:3px;">{{ $poi->dihapus_pada?->format('d M Y · H:i') }}</div>
+                        @endif
                     </td>
                     <td class="aksi-col">
                                             <div class="aksi-group">
-                                                @if ($poi->status === 'draft' && ! $isDeleted)
-                                                    <form method="POST" action="{{ route('poi.publish', $poi) }}">
+                                                @if ($isDeleted)
+                                                    <form method="POST" action="{{ route('poi.pulihkan', $poi) }}">
                                                         @csrf
-                                                        <button type="submit" class="btn-primary btn-mini">Publikasikan</button>
+                                                        <button type="submit" class="btn-secondary btn-mini" title="Kembalikan POI ke daftar aktif">
+                                                            Pulihkan
+                                                        </button>
                                                     </form>
-                                                @endif
+                                                    <form method="POST" action="{{ route('poi.permanen', $poi) }}"
+                                                          onsubmit="return confirm('Hapus PERMANEN POI {{ $poi->nama }} beserta fotonya? Baris ini akan benar-benar hilang dari database dan tidak bisa dikembalikan.')">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="icon-btn icon-btn-danger" title="Hapus permanen dari database">
+                                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                                                        </button>
+                                                    </form>
+                                                @else
+                                                    @if ($poi->status === 'draft')
+                                                        <form method="POST" action="{{ route('poi.publish', $poi) }}">
+                                                            @csrf
+                                                            <button type="submit" class="btn-primary btn-mini">Publikasikan</button>
+                                                        </form>
+                                                    @endif
 
-                                                @if ($dup && ! $isDeleted && $poi->status !== 'merged')
-                                                    <button type="button" class="btn-secondary btn-mini"
-                                                        onclick="openMergeModal({{ $poi->id }}, {{ $dup['poi']->id }}, @js($poi->nama), @js($dup['poi']->nama))">Gabung</button>
-                                                @endif
+                                                    @if ($dup && $poi->status !== 'merged')
+                                                        <button type="button" class="btn-secondary btn-mini"
+                                                            onclick="openMergeModal({{ $poi->id }}, {{ $dup['poi']->id }}, @js($poi->nama), @js($dup['poi']->nama))">Gabung</button>
+                                                    @endif
 
-                                                <button type="button" class="icon-btn" title="Sunting POI & Pratinjau Kartu"
-                                                    onclick="openPoiDrawer({{ $poi->id }})">
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                                                </button>
+                                                    <button type="button" class="icon-btn" title="Sunting POI & Pratinjau Kartu"
+                                                        onclick="openPoiDrawer({{ $poi->id }})">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                                    </button>
 
-                                                @unless ($isDeleted)
-                                                    <form method="POST" action="{{ route('poi.destroy', $poi) }}" onsubmit="return confirm('Hapus POI {{ $poi->nama }}? (soft delete)')">
+                                                    <form method="POST" action="{{ route('poi.destroy', $poi) }}" onsubmit="return confirm('Hapus POI {{ $poi->nama }}? (soft delete — barisnya tetap tersimpan di database)')">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit" class="icon-btn icon-btn-danger" title="Soft Delete POI">
                                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
                                                         </button>
                                                     </form>
-                                                @endunless
+                                                @endif
                                             </div>
                                         </td>
                 </tr>
